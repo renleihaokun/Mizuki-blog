@@ -28,7 +28,7 @@ import { Icon } from "astro-icon/components";
 ```
 
 - **属性**: `name`
-- **底层库**: [`astro-icon`](package.json) v^1.1.5
+- **底层库**: [`astro-icon`](../../package.json) v^1.1.5
 - **特点**: Astro 社区集成，构建时优化图标引用
 - **适用场景**: 所有 `.astro` 页面和组件中的常规图标
 
@@ -44,7 +44,7 @@ import { Icon } from "astro-icon/components";
 ```
 
 - **属性**: `icon`
-- **底层库**: [`@iconify/svelte`](package.json) v^5.2.1
+- **底层库**: [`@iconify/svelte`](../../package.json) v^5.2.1
 - **特点**: Iconify 官方 Svelte 组件，客户端动态渲染
 - **适用场景**: 所有 `.svelte` 组件
 

@@ -1382,5 +1382,5 @@ find . -name "*.svelte" -o -name "*.astro" | wc -l
 ## 参考资源
 
 - [组件架构设计规范](./01-component-architecture.md)
-- [Aruma 组件拆分示例](../../demo/Aruma/docs/rule/05-component-architecture.md)
+- Aruma 组件拆分示例（示例仓库 Aruma，未随本仓库分发）：`../../demo/Aruma/docs/rule/05-component-architecture.md`
 - [React 组件拆分指南](https://react.dev/learn/thinking-in-react)

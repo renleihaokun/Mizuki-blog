@@ -1371,5 +1371,5 @@ src/components/
 
 - [组件架构设计规范](./01-component-architecture.md)
 - [组件拆分指南](./02-component-split-guide.md)
-- [Aruma 文件组织](../../demo/Aruma/docs/)
+- Aruma 文件组织（示例仓库 Aruma，未随本仓库分发）：`../../demo/Aruma/docs/`
 - [Astro 项目结构](https://docs.astro.build/zh-cn/core-concepts/project-structure/)

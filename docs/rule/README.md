@@ -93,7 +93,7 @@
 
 ## 参考资源
 
-- [Aruma 组件架构](../../demo/Aruma/docs/rule/05-component-architecture.md)
+- Aruma 组件架构（示例仓库 Aruma，未随本仓库分发）：`../../demo/Aruma/docs/rule/05-component-architecture.md`
 - [Astro 组件最佳实践](https://docs.astro.build/zh-cn/core-concepts/astro-components/)
 - [组件驱动开发](https://componentdriven.org/)
 

@@ -4,12 +4,38 @@
 
 ## 📖 目录
 
+- [当前线上拓扑](#-当前线上拓扑)
 - [部署前准备](#-部署前准备)
 - [GitHub Pages 部署](#-github-pages-部署)
 - [Vercel 部署](#-vercel-部署)
 - [Netlify 部署](#-netlify-部署)
 - [Cloudflare Pages 部署](#-cloudflare-pages-部署)
 - [故障排查](#-故障排查)
+
+---
+
+## 🌐 当前线上拓扑
+
+同一份静态产物分发到多个域名，主站走国内 CDN，其余作为镜像/备份：
+
+| 域名 | 平台 | 定位 |
+| --- | --- | --- |
+| `blog.haokun.me` | 腾讯云 EdgeOne | 主站，国内访问 |
+| `esa.blog.haokun.me` | 阿里云 ESA | 国内备站 |
+| `cf.blog.haokun.me` | Cloudflare | 全球加速 |
+| `vercel.blog.haokun.me` | Vercel | 备份（同时是构建源） |
+| `netlify.blog.haokun.me` | Netlify | 备份 |
+| `render.blog.haokun.me` | Render | 备份 |
+
+由此有两条硬约束：
+
+1. **canonical 必须写在 HTML 里**，不能在 CDN 层做 301。6 个平台各配一遍重定向不现实，
+   而且每加一篇文章都要同步改规则。实现方式见 `src/layouts/partials/HeadTags.astro`：
+   canonical 固定用 `siteConfig.siteURL`，页面可以通过 `canonicalPath` 覆盖。
+2. **每个平台都独立跑一次构建**（Vercel/Netlify/Render/Cloudflare 都是从仓库构建），
+   所以 `package.json` 里的 `prebuild`、Node 版本要求对每个平台都生效。
+
+> Node 版本要求：Astro 7 需要 Node `>=22.23.4`，已写入 `package.json` 的 `engines`。
 
 ---
 
@@ -40,9 +66,13 @@ export default defineConfig({
 
 ## 📦 GitHub Pages 部署
 
+> ⚠️ **本仓库已停用 GitHub Pages**：`deploy.yml` 已删除，仓库没有 `pages` 分支，
+> 线上也不使用 Pages。本仓库的构建源是 Vercel，其余平台各自从仓库构建。
+> 下面保留的是模板原本的 Pages 配置说明，供改造成独立站点时参考。
+
 ### 自动部署 (推荐)
 
-项目已配置好 GitHub Actions 工作流，推送到 `main` 分支会自动部署。
+~~推送到 `main` 分支会自动部署。~~ 现在推送到 `master` 只会触发构建校验，不会部署。
 
 #### 本地模式 (默认)
 
@@ -63,7 +93,7 @@ export default defineConfig({
    - Settings → Secrets and variables → Actions → New repository secret
    - 添加 `CONTENT_REPO_URL`: `https://github.com/your-username/Mizuki-Content.git`
 
-2. **修改 `.github/workflows/deploy.yml`**:
+2. **修改部署工作流的构建步骤**（本仓库的 `.github/workflows/deploy.yml` 已删除，若仍走 GitHub Pages 请自行新建）:
 
 取消注释环境变量部分:
 ```yaml
@@ -120,13 +150,19 @@ export default defineConfig({
 
 ### 工作流说明
 
-项目包含三个工作流:
+仓库当前保留 4 个工作流（`.github/workflows/`）：
 
 | 工作流 | 触发条件 | 功能 |
 |--------|---------|------|
-| `build.yml` | Push/PR 到 main | CI 测试，检查构建 |
-| `deploy.yml` | Push 到 main | 构建并部署到 pages 分支 |
-| `format.yml` | Push/PR | 代码格式和质量检查 |
+| `build.yml` | Push/PR 到 `master`、手动 | `astro check` + `astro build`（Node 22/24 矩阵），跑构建产物校验与文档链接检查 |
+| `lint.yml` | Push/PR 到 `master`、手动 | ESLint（带 warning 阈值）与 `astro check` |
+| `sync-to-gitee.yml` | 每日 19:00 UTC + 手动 | 镜像到 Gitee |
+| `sync-to-gitlab.yml` | 每日 19:00 UTC + 手动 | 镜像到 GitLab |
+
+已删除的两个工作流：
+
+- `CI.yml`：与 `lint.yml` 的 typecheck job 完全重复。
+- `deploy.yml`：目标是推 `pages` 分支，但仓库没有 `pages` 分支，线上也不走 GitHub Pages。
 
 ---
 
@@ -276,7 +312,7 @@ USE_SUBMODULE=false  # ⚠️ Cloudflare Pages 默认不支持 submodule
 // package.json
 {
   "scripts": {
-    "prebuild": "node scripts/sync-content.js || true"
+    "prebuild": "node scripts/sync-content.js"
   }
 }
 ```
@@ -286,12 +322,12 @@ USE_SUBMODULE=false  # ⚠️ Cloudflare Pages 默认不支持 submodule
 2. 检查 `ENABLE_CONTENT_SYNC` 环境变量
 3. 如果为 `true`，从远程仓库同步内容到 `src/content/` 和 `public/images/`
 4. 如果为 `false` 或未设置，跳过同步，使用本地内容
-5. `|| true` 确保同步失败不会中断构建
+5. 同步失败会直接中断构建（脚本 `exit 1`），而不是靠 `|| true` 吞掉
 
 **优势**:
 - ✅ 统一的构建命令，无需修改配置
 - ✅ 自动兼容所有部署模式
-- ✅ 同步失败不影响构建（回退到本地内容）
+- ✅ 同步失败会明确报错，不会静默产出空站或半套内容
 
 ---
 
@@ -537,7 +573,7 @@ jobs:
 
 **Step 4: 在代码仓库更新 GitHub Actions 工作流**
 
-编辑代码仓库的 `.github/workflows/deploy.yml`，添加 `repository_dispatch` 触发器:
+编辑代码仓库的部署工作流（示例文件名 `deploy.yml`；本仓库已删除该文件，只用 Vercel 自动构建），添加 `repository_dispatch` 触发器:
 
 ```yaml
 name: Deploy to GitHub Pages
@@ -690,7 +726,7 @@ jobs:
 
 #### GitHub Actions 配置
 
-在代码仓库的 `.github/workflows/deploy.yml` 中添加定时触发:
+在代码仓库的部署工作流中添加定时触发（示例文件名 `deploy.yml`；本仓库已删除该文件）:
 
 ```yaml
 name: Deploy to GitHub Pages
@@ -742,7 +778,7 @@ jobs:
 结合多种方式，确保稳定性:
 
 ```yaml
-# 代码仓库 .github/workflows/deploy.yml
+# 代码仓库的部署工作流（示例：deploy.yml；本仓库已删除该文件）
 on:
   push:
     branches:

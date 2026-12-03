@@ -136,7 +136,7 @@ git push
 
 #### 从本地切换到独立仓库
 
-1. 创建内容仓库 (参考 [CONTENT_MIGRATION.md](./CONTENT_MIGRATION.md))
+1. 创建内容仓库 (参考 [MIGRATION_GUIDE.md](./MIGRATION_GUIDE.md))
 2. 编辑 `.env`:
    ```bash
    ENABLE_CONTENT_SYNC=true
@@ -227,7 +227,7 @@ CONTENT_REPO_URL=git@github.com:your-username/Mizuki-Content-Private.git
 详细步骤请查看:
 - **[自动构建触发快速参考](./AUTO_BUILD_TRIGGER.md)** - 最简洁的配置指南 ⭐
 - **[部署文档 - 完整说明](./DEPLOYMENT.md#内容仓库更新触发构建)** - 包含多种方案
-- **[内容仓库配置指南](../Mizuki-Content/.github/workflows/README.md)** - 工作流详细说明
+- **内容仓库配置指南**（`Mizuki-Content/.github/workflows/README.md`，不在本仓库内） - 工作流详细说明
 
 ---
 
@@ -510,16 +510,16 @@ git clone https://github.com/your-username/Mizuki-Content.git content
 
 ## 📚 相关文档
 
-- [内容迁移指南](./CONTENT_MIGRATION.md) - 如何从单仓库迁移到分离模式
+- [内容迁移指南](./MIGRATION_GUIDE.md) - 如何从单仓库迁移到分离模式
 - [内容仓库结构](./CONTENT_REPOSITORY.md) - 内容仓库的推荐结构
-- [主 README](../README.zh.md) - 项目总体说明
+- [主 README](../README.md) - 项目总体说明
 
 ---
 
 ## 🤝 需要帮助?
 
 - 查看 [GitHub Issues](https://github.com/LyraVoid/Mizuki/issues)
-- 阅读 [完整文档](../README.zh.md)
+- 阅读 [完整文档](../README.md)
 - 运行 `pnpm run check-env` 检查配置
 
 祝你使用愉快! 🎉

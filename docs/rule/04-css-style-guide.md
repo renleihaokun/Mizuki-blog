@@ -912,6 +912,6 @@ src/styles/
 
 - [组件架构设计规范](./01-component-architecture.md)
 - [文件组织架构规范](./03-file-organization-architecture.md)
-- [Aruma CSS 规范](../../demo/Aruma/docs/rule/02-no-important-css.md)
+- Aruma CSS 规范（示例仓库 Aruma，未随本仓库分发）：`../../demo/Aruma/docs/rule/02-no-important-css.md`
 - [Tailwind CSS 文档](https://tailwindcss.com/docs)
 - [CSS 优先级计算器](https://specificity.keegan.st/)

@@ -44,7 +44,7 @@ repository: your-username/Mizuki  # 改为你的
 
 ### Step 4: 更新代码仓库工作流
 
-编辑**代码仓库**的 `.github/workflows/deploy.yml`
+编辑**代码仓库**的部署工作流（示例文件名 `deploy.yml`；本仓库已删除该文件，只用 Vercel 自动构建）
 
 在 `on:` 部分添加:
 
@@ -98,7 +98,7 @@ git push
 ### 代码仓库未触发
 
 **检查**:
-- [ ] `.github/workflows/deploy.yml` 包含 `repository_dispatch`
+- [ ] 代码仓库的部署工作流（示例 `deploy.yml`，本仓库已删除）包含 `repository_dispatch`
 - [ ] Event type 为 `content-updated`
 - [ ] 代码仓库 Actions 已启用
 
@@ -108,7 +108,7 @@ git push
 
 需要更多配置选项? 查看:
 - [部署指南 - 完整说明](./DEPLOYMENT.md#内容仓库更新触发构建) - 包含 Webhook、定时构建等其他方案
-- [内容仓库配置指南](../Mizuki-Content/.github/workflows/README.md) - 工作流详细说明
+- 内容仓库配置指南（`Mizuki-Content/.github/workflows/README.md`，不在本仓库内） - 工作流详细说明
 
 ---
 
