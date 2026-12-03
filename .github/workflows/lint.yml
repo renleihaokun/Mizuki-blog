@@ -40,8 +40,11 @@ jobs:
       # 1) 这里不能用 `pnpm lint --format=json`：package.json 的 lint 脚本自带 `--fix`，
       #    CI 里对工作区做自动修复没有意义，所以直接调用 eslint。
       # 2) 之前带 `continue-on-error: true`，等于 100 条警告也照样绿灯。
-      #    现在改成显式门禁，阈值锁在当前基线（93 条，全是 no-console / eqeqeq 这类提示），
-      #    意味着「不能再变多」；每清掉一批就把这个数字往下调。
+      #    现在改成显式门禁，阈值锁在当前基线，意味着「不能再变多」；
+      #    每清掉一批就把这个数字往下调。
+      # 3) 2026-12-03 实测基线：0 error / 93 warning（no-console、eqeqeq 这类）。
+      #    改完代码请先本地跑 `pnpm exec eslint ./src` 看实际条数再动这个数字，
+      #    不要为了让 CI 变绿而调高——真要放宽，说明清 warnings 的进度落后了。
       - name: Run ESLint
         run: pnpm exec eslint ./src --format=json --output-file=eslint-results/eslint-results.json --max-warnings 93
 

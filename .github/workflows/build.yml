@@ -5,6 +5,7 @@ on:
     branches: [ master, main ] # 仓库默认分支是 master；保留 main 以防改名后漏改
   pull_request:
     branches: [ master, main ]
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -17,7 +18,7 @@ jobs:
   check:
     strategy:
       matrix:
-        node: [ 22, 23 ]
+        node: [ 22, 24 ] # 22 = Astro 要求的最低 LTS；24 = 当前 LTS。Node 23 已于 2025-06-01 EOL
     runs-on: ubuntu-latest
     name: Astro Check for Node.js ${{ matrix.node }}
     steps:
@@ -48,9 +49,9 @@ jobs:
   build:
     strategy:
       matrix:
-        node: [ 22, 23 ]
+        node: [ 22, 24 ]
     runs-on: ubuntu-latest
-    name: Astro Build for Node.js ${{ matrix.node }} # Corrected job name
+    name: Astro Build for Node.js ${{ matrix.node }}
     steps:
       - name: Setup Node.js
         uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e # v4.3.0
@@ -74,3 +75,11 @@ jobs:
         run: pnpm astro build
         env:
           ENABLE_CONTENT_SYNC: false
+
+      # 构建产物校验：canonical 唯一、重复页面不进 sitemap
+      - name: Verify build output
+        run: pnpm verify
+
+      # 文档相对链接检查（docs/ 下的断链）
+      - name: Check doc links
+        run: pnpm check:docs

@@ -21,7 +21,7 @@ import remarkDirective from "remark-directive";
 import remarkMath from "remark-math";
 import remarkSectionize from "remark-sectionize";
 
-import { siteConfig } from "./src/config.ts";
+import { siteConfig, permalinkConfig } from "./src/config.ts";
 import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-copy-button.js";
 import { pluginLanguageBadge } from "./src/plugins/expressive-code/language-badge.ts";
 import { AdmonitionComponent } from "./src/plugins/rehype-component-admonition.mjs";
@@ -33,9 +33,17 @@ import { remarkContent } from "./src/plugins/remark-content.mjs";
 import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
 import { remarkFixGithubAdmonitions } from "./src/plugins/remark-fix-github-admonitions.js";
 import { remarkMermaid } from "./src/plugins/remark-mermaid.js";
+import { getCompatPathsWithOwnCanonical } from "./scripts/post-canonical-paths.mjs";
 
 // 开发服务器会注册较多文件监听器；这是有限数量的监听器，不应触发 Node 的疑似泄漏提示。
 EventEmitter.defaultMaxListeners = 30;
+
+// 文章同时存在 /posts/<文件名>/ 与 /<permalink>/ 两个地址，后者才是权威地址。
+// 兼容路由不进 sitemap，否则等于主动把重复内容提交给搜索引擎。
+const excludedCompatPaths = getCompatPathsWithOwnCanonical({
+	rootDir: process.cwd(),
+	permalinkEnabled: permalinkConfig.enable,
+});
 
 // https://astro.build/config
 export default defineConfig({
@@ -127,6 +135,13 @@ export default defineConfig({
 		// 不应该出现在 sitemap 里（否则等于主动把死链提交给搜索引擎）。
 		sitemap({
 			filter: (page) => {
+				const pathname = decodeURI(new URL(page).pathname);
+
+				// 有 permalink 的文章：/posts/<文件名>/ 只是兼容地址，不进 sitemap
+				if (excludedCompatPaths.has(pathname)) {
+					return false;
+				}
+
 				const disabledFeaturePaths = [];
 				if (!siteConfig.featurePages.anime) {
 					disabledFeaturePaths.push("/anime/");
@@ -142,7 +157,6 @@ export default defineConfig({
 					return true;
 				}
 
-				const pathname = new URL(page).pathname;
 				return !disabledFeaturePaths.some((disabled) =>
 					pathname.startsWith(disabled),
 				);

@@ -24,6 +24,8 @@ pnpm-debug.log*
 # content repository (independent mode)
 /content/
 *.backup
+# 同步脚本的原子替换暂存目录（中途失败时可能残留）
+*.staging-*
 
 # Large zip files
 *.zip

@@ -6,8 +6,8 @@
 		"sync-content": "node scripts/sync-content.js",
 		"init-content": "node scripts/init-content-repo.js",
 		"clean": "node scripts/clean-dist.js",
-		"predev": "node scripts/sync-content.js || true",
-		"prebuild": "node scripts/sync-content.js || true",
+		"predev": "node scripts/sync-content.js",
+		"prebuild": "node scripts/sync-content.js",
 		"dev": "astro dev",
 		"start": "astro dev",
 		"check": "astro check",
@@ -25,6 +25,8 @@
 		"preinstall": "npx only-allow pnpm",
 		"compress-fonts": "node scripts/compress-fonts.js",
 		"test-font-compression": "node scripts/test-font-compression.js",
+		"verify": "node scripts/verify-build.mjs",
+		"check:docs": "node scripts/check-doc-links.mjs",
 		"lhci": "lhci",
 		"lighthouse": "lighthouse",
 		"performance:baseline": "node scripts/performance-baseline.js",
@@ -105,6 +107,7 @@
 		"eslint-plugin-simple-import-sort": "^12.1.1",
 		"eslint-plugin-svelte": "^3.24.1",
 		"fontmin": "^1.1.1",
+		"github-slugger": "^2.0.0",
 		"glob": "^14.0.5",
 		"globals": "^17.14.0",
 		"postcss-import": "^16.2.0",
@@ -116,6 +119,9 @@
 		"typescript-eslint": "^8.72.1"
 	},
 	"packageManager": "pnpm@10.22.0",
+	"engines": {
+		"node": ">=22.23.4"
+	},
 	"pnpm": {
 		"overrides": {
 			"@astrojs/language-server": "2.17.1",
@@ -126,7 +132,7 @@
 			"@xmldom/xmldom": "0.8.15",
 			"baseline-browser-mapping": "2.11.26",
 			"basic-ftp": "6.2.6",
-			"body-parser": "1.20.8",
+			"body-parser": "1.20.9",
 			"brace-expansion@1": "1.1.21",
 			"brace-expansion@2": "2.1.7",
 			"brace-expansion@4": "5.0.12",
@@ -138,7 +144,7 @@
 			"fast-xml-parser": "5.12.1",
 			"fflate@0.7": "0.7.5",
 			"glob@10": "14.0.6",
-			"ip-address": "10.7.2",
+			"ip-address": "10.7.4",
 			"js-yaml@3": "3.15.2",
 			"js-yaml@4": "4.3.2",
 			"katex": "0.19.1",

@@ -139,3 +139,34 @@ export function getPermalinkPath(post: CollectionEntry<"posts">): string {
 	// 所有 permalink 生成的链接都在根目录下
 	return `/${slug}/`;
 }
+
+/**
+ * 文章是否存在 /posts/ 之外的权威地址
+ *
+ * 有自定义 permalink，或开启了全局 permalink，都会在根目录再生成一份页面，
+ * 此时 /posts/<文件名>/ 只是给旧链接用的兼容路由。
+ */
+export function hasCanonicalPermalink(
+	post: CollectionEntry<"posts"> | { data: { permalink?: string } },
+): boolean {
+	return hasCustomPermalink(post) || permalinkConfig.enable;
+}
+
+/**
+ * 获取文章唯一的权威地址（canonical）
+ *
+ * - 有自定义 permalink / 开启全局 permalink → 根目录下的 permalink 页面
+ * - 否则 → /posts/<文件名>/
+ *
+ * alias 只是兼容地址，不能当权威地址，否则 alias 页会把自己声明成正版。
+ *
+ * @param post 文章数据
+ * @returns URL 路径，带首尾斜杠
+ */
+export function getCanonicalPostPath(post: CollectionEntry<"posts">): string {
+	if (hasCanonicalPermalink(post)) {
+		return getPermalinkPath(post);
+	}
+
+	return `/posts/${removeFileExtension(post.id)}/`;
+}

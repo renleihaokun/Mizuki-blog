@@ -1,4 +1,5 @@
 import { getSortedPostsExcludingNotes } from "../../utils/content-utils";
+import { getPostUrl } from "../../utils/url-utils";
 
 export async function GET() {
 	// 排除笔记：日历只标记博客正文章节
@@ -14,6 +15,8 @@ export async function GET() {
 			id: post.id,
 			title: post.data.title,
 			date: `${year}-${month}-${day}`,
+			// 日历是客户端渲染的，链接必须在这里算好；否则会拼出 /posts/<id>/ 兼容地址
+			url: getPostUrl(post),
 		};
 	});
 

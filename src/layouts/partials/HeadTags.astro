@@ -27,6 +27,14 @@ interface Props {
 	ogImageUrl?: string;
 	setOGTypeArticle?: boolean;
 
+	// SEO
+	/**
+	 * 权威地址（站点内路径）。不传则用当前路径。
+	 * 文章同时存在 /posts/xxx/ 与根目录 permalink 两个可访问地址，
+	 * 兼容路由必须把 canonical 指到 permalink，否则两套 URL 都自称正版。
+	 */
+	canonicalPath?: string;
+
 	// 配置
 	configHue: number;
 }
@@ -36,6 +44,7 @@ const {
 	description,
 	ogImageUrl,
 	setOGTypeArticle = false,
+	canonicalPath,
 	configHue,
 } = Astro.props;
 
@@ -49,7 +58,11 @@ const favicons: Favicon[] =
 // 规范链接：文章同时存在 /posts/xxx/ 与根目录 permalink 两个可访问地址，
 // 且站点有 8 条镜像线路，因此必须显式声明首选地址。
 // 只使用站点自身配置的 siteURL，镜像域名不会把自己声明成 canonical。
-const canonicalUrl = new URL(Astro.url.pathname, siteConfig.siteURL).href;
+// 页面可以传入 canonicalPath 覆盖默认值（兼容路由用它指向真正的 permalink）。
+const canonicalUrl = new URL(
+	canonicalPath ?? Astro.url.pathname,
+	siteConfig.siteURL,
+).href;
 
 // Open Graph 图片：文章页用生成的 OG 图，其余页面回退到站点 Logo，
 // 避免所有非文章页完全没有 og:image。
@@ -73,7 +86,7 @@ const ogImage =
 
 <!-- Open Graph Tags -->
 <meta property="og:site_name" content={siteConfig.title} />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:url" content={canonicalUrl} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description || title} />
 {ogImage && <meta property="og:image" content={ogImage} />}
@@ -87,7 +100,7 @@ const ogImage =
 
 <!-- Twitter Card Tags -->
 <meta name="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
+<meta property="twitter:url" content={canonicalUrl} />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description || title} />
 {ogImage && <meta property="twitter:image" content={ogImage} />}

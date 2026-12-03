@@ -2,6 +2,8 @@ export interface CalendarPost {
 	id: string;
 	title: string;
 	date: string;
+	/** 权威地址（由 /api/calendar-data.json 按 permalink 预计算），用于生成链接 */
+	url: string;
 }
 
 export interface CalendarStats {

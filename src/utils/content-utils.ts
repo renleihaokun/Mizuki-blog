@@ -70,9 +70,12 @@ function linkAdjacentPosts(posts: CollectionEntry<"posts">[]) {
 		const newer = i > 0 ? posts[i - 1] : undefined;
 		const older = i < posts.length - 1 ? posts[i + 1] : undefined;
 
-		posts[i].data.nextSlug = newer?.id ?? "";
+		// 这两个字段只给 PostNavigation 用，存的已经是完整 URL（按权威地址算好），
+		// 不是 slug。以前存的是 entry.id，导航链接会绕回 /posts/ 兼容路由，
+		// 等于自己把重复地址喂给爬虫。
+		posts[i].data.nextSlug = newer ? getPostUrl(newer) : "";
 		posts[i].data.nextTitle = newer?.data.title ?? "";
-		posts[i].data.prevSlug = older?.id ?? "";
+		posts[i].data.prevSlug = older ? getPostUrl(older) : "";
 		posts[i].data.prevTitle = older?.data.title ?? "";
 	}
 }
