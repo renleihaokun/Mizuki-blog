@@ -1,125 +1,86 @@
-# 内容仓库更新自动触发构建 - 快速参考
+# 内容更新后触发构建
 
-## 🎯 问题
+内容仓库推送不会自动导致主站重新构建，除非主仓库或部署平台已经配置接收通知。
 
-启用内容分离后,内容仓库 (Mizuki-Content) 更新不会自动触发代码仓库 (Mizuki) 的重新部署。
+## 当前事实
 
-## ✅ 解决方案 (推荐)
+- 主仓库默认分支为 `master`。
+- 当前实际构建源是 Vercel。
+- 仓库没有 GitHub Pages 部署工作流。
+- Hooks 名称和接收端工作流必须由部署者自行配置。
 
-使用 **Repository Dispatch** 让内容更新时自动触发构建,适用于所有部署平台。
+## 方案一：Vercel Deploy Hook
 
----
+1. 在 Vercel 项目设置中创建 Deploy Hook。
+2. 将 Hook URL 保存为内容仓库的 Secret，例如 `VERCEL_DEPLOY_HOOK`。
+3. 在内容仓库添加工作流，在内容仓库默认分支推送后调用 Hook。
 
-## 📝 5 步快速配置
-
-### Step 1: 创建 GitHub Token
-
-访问: https://github.com/settings/tokens
-
-- 点击 **Generate new token (classic)**
-- Note: `Mizuki Content Trigger`
-- Scopes: 勾选 ✅ `repo`
-- 点击生成并**复制 Token** ⚠️ (只显示一次)
-
-### Step 2: 添加 Secret
-
-在**内容仓库** (Mizuki-Content):
-
-Settings → Secrets and variables → Actions → New repository secret
-
-- Name: `DISPATCH_TOKEN`
-- Secret: 粘贴刚才的 Token
-
-### Step 3: 修改触发器配置
-
-编辑内容仓库的 `.github/workflows/trigger-build.yml`
-
-找到第 27 行,修改为你的代码仓库:
+示例：
 
 ```yaml
-repository: your-username/Mizuki  # 改为你的
+name: Trigger Vercel
+on:
+  push:
+    branches: [master] # 改成内容仓库实际默认分支
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call deploy hook
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error -X POST "$HOOK"
 ```
 
-例如: `matsuzaka-yuki/Mizuki`
+## 方案二：GitHub repository_dispatch
 
-### Step 4: 更新代码仓库工作流
+如果主仓库确实存在接收 `repository_dispatch` 的工作流，内容仓库可使用 PAT 触发：
 
-编辑**代码仓库**的部署工作流（示例文件名 `deploy.yml`；本仓库已删除该文件，只用 Vercel 自动构建）
+```yaml
+name: Dispatch site build
+on:
+  push:
+    branches: [master] # 改成内容仓库实际默认分支
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch
+        env:
+          TOKEN: ${{ secrets.DISPATCH_TOKEN }}
+        run: |
+          curl --fail --silent --show-error \
+            -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $TOKEN" \
+            "https://api.github.com/repos/OWNER/REPO/dispatches" \
+            -d '{"event_type":"content-updated"}'
+```
 
-在 `on:` 部分添加:
+主仓库需要相应工作流：
 
 ```yaml
 on:
-  push:
-    branches:
-      - main
-  repository_dispatch:  # 👈 添加这个
-    types:
-      - content-updated
-  workflow_dispatch:
+  repository_dispatch:
+    types: [content-updated]
 ```
 
-### Step 5: 测试
+仅在两边都配置完成后，这条链路才成立。
 
-在内容仓库推送一次:
+## 方案三：定时构建
 
-```bash
-git add .
-git commit -m "test: trigger build"
-git push
-```
+在部署平台或内容仓库设置每日构建。优点是配置简单，缺点是更新有延迟且会产生额外构建。
 
-查看:
-1. 内容仓库 Actions - 确认触发器运行
-2. 代码仓库 Actions - 确认部署被触发
+## 安全
 
----
+- Hook URL 和 PAT 放入 Secrets。
+- 不把 token 拼接进 Git URL。
+- 不在日志中打印 token 或长度。
+- 使用最小权限和可撤销的凭据。
 
-## 🔍 故障排查
+## 验证
 
-### Token 问题
-
-**错误**: `Bad credentials`
-
-**解决**:
-- 确认 Token 复制完整
-- 确认 Token 有 `repo` 权限
-- 重新生成 Token
-
-### 仓库名称问题
-
-**错误**: `Not Found`
-
-**解决**:
-- 确认格式: `owner/repo` (用斜杠分隔)
-- 确认拼写正确
-- 示例: `matsuzaka-yuki/Mizuki`
-
-### 代码仓库未触发
-
-**检查**:
-- [ ] 代码仓库的部署工作流（示例 `deploy.yml`，本仓库已删除）包含 `repository_dispatch`
-- [ ] Event type 为 `content-updated`
-- [ ] 代码仓库 Actions 已启用
-
----
-
-## 📚 详细文档
-
-需要更多配置选项? 查看:
-- [部署指南 - 完整说明](./DEPLOYMENT.md#内容仓库更新触发构建) - 包含 Webhook、定时构建等其他方案
-- 内容仓库配置指南（`Mizuki-Content/.github/workflows/README.md`，不在本仓库内） - 工作流详细说明
-
----
-
-## 💡 提示
-
-配置成功后:
-- ✅ 内容仓库每次推送都会自动触发部署
-- ✅ 可在 Actions 页面查看触发历史
-- ✅ 支持手动触发 (workflow_dispatch)
-
----
-
-**配置时间**: 约 5 分钟  
-**一次配置,长期有效** ✨
+1. 在内容仓库提交一次测试变更。
+2. 查看内容仓库 Actions 是否成功。
+3. 查看部署平台是否产生新构建。
+4. 检查新部署中的文章是否更新。

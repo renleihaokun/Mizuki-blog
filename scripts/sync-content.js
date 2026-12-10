@@ -35,7 +35,8 @@ const DRY_RUN =
 	process.env.SYNC_CONTENT_DRY_RUN === "1";
 
 // 从环境变量读取配置
-const ENABLE_CONTENT_SYNC = process.env.ENABLE_CONTENT_SYNC !== "false";
+const ENABLE_CONTENT_SYNC = process.env.ENABLE_CONTENT_SYNC === "true";
+const ALLOW_STALE = process.env.SYNC_CONTENT_ALLOW_STALE === "1";
 const CONTENT_REPO_URL = process.env.CONTENT_REPO_URL || "";
 const CONTENT_DIR = path.resolve(
 	process.env.CONTENT_DIR || path.join(rootDir, "content"),
@@ -201,7 +202,7 @@ function runGit(dir, args) {
 	execFileSync("git", ["-C", dir, ...args], { stdio: "inherit" });
 }
 
-/** 同步内容仓库到最新提交；失败只警告，继续用本地已有内容 */
+/** 同步内容仓库到最新提交；默认失败，显式允许时才使用旧内容 */
 function updateContentRepo() {
 	if (DRY_RUN) {
 		log("[dry-run] 跳过内容仓库的 Git 同步");
@@ -247,8 +248,11 @@ function updateContentRepo() {
 
 		log(`内容同步成功（分支：${branch}）`);
 	} catch (error) {
+		if (!ALLOW_STALE) {
+			throw new Error(`内容更新失败：${error.message}`, { cause: error });
+		}
 		warn(`内容更新失败：${error.message}`);
-		warn("继续使用本地已有的内容目录");
+		warn("SYNC_CONTENT_ALLOW_STALE=1，继续使用本地已有内容");
 	}
 }
 
@@ -270,9 +274,7 @@ function ensureContentDir() {
 	log(`内容目录不存在：${CONTENT_DIR}`);
 
 	if (!CONTENT_REPO_URL) {
-		warn("未设置 CONTENT_REPO_URL，将使用本地内容");
-		log("提示：请设置 CONTENT_REPO_URL 环境变量，或手动创建内容目录");
-		process.exit(0);
+		throw new Error("ENABLE_CONTENT_SYNC=true，但未设置 CONTENT_REPO_URL");
 	}
 
 	log(`正在克隆内容仓库：${CONTENT_REPO_URL}`);
@@ -290,8 +292,7 @@ function ensureContentDir() {
 			log("内容仓库克隆成功");
 		}
 	} catch (error) {
-		console.error(`克隆失败：${error.message}`);
-		process.exit(1);
+		throw new Error(`克隆失败：${error.message}`, { cause: error });
 	}
 }
 
@@ -300,7 +301,7 @@ function main() {
 
 	// 检查是否启用内容分离
 	if (!ENABLE_CONTENT_SYNC) {
-		log("内容分离功能已关闭（ENABLE_CONTENT_SYNC=false）");
+		log("内容分离功能已关闭：ENABLE_CONTENT_SYNC 未设置为 true");
 		log("提示：将使用本地内容，不会从远程仓库同步");
 		log("      若要启用内容分离，请在 .env 中设置：");
 		log("      ENABLE_CONTENT_SYNC=true");
@@ -312,7 +313,12 @@ function main() {
 		log("（dry-run 模式：只打印，不修改任何文件）\n");
 	}
 
-	ensureContentDir();
+	try {
+		ensureContentDir();
+	} catch (error) {
+		console.error(error.message);
+		process.exit(1);
+	}
 
 	log("\n正在建立内容链接…");
 
