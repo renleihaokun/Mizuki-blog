@@ -1,11 +1,20 @@
-name: Custom Issue
-description: Describe your issue here.
+name: Other issue
+description: Questions, documentation problems, or maintenance tasks
 title: "[Other]: "
 body:
-  - type: textarea
-    id: issue-description
-    attributes:
-      label: Issue Description
-      description: Please describe your issue.
-    validations:
-      required: true
+    - type: textarea
+      id: summary
+      attributes:
+          label: Summary
+      validations:
+          required: true
+    - type: textarea
+      id: context
+      attributes:
+          label: Context
+    - type: textarea
+      id: checks
+      attributes:
+          label: Commands already run
+          description: Paste the real output summary, not assumptions.
+          render: shell

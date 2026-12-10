@@ -30,14 +30,46 @@
 
 相對於原始模板，本倉庫包含以下深度定制化功能：
 
-- **自動主題：**  自動切換亮色暗色主題。
-- **線路切換：**  線路切換組件。  
-- **網絡檢查：**  看看你的網組件。  
-- **行旅拾光：**  特色足跡展示頁。  
+- **自動主題：** 自動切換亮色暗色主題。
+- **線路切換：** 線路切換組件。
+- **網絡檢查：** 看看你的網組件。
+- **行旅拾光：** 特色足跡展示頁。
 
 ---
 
-## 歡迎[友好討論](https://github.com/renleihaokun/Mizuki-blog/issues)與[提交友鏈！](https://github.com/renleihaokun/Mizuki-blog/tree/master/src/data/friends)
+## 社群
+
+- [Issues](https://github.com/renleihaokun/Mizuki-blog/issues)
+- [提交友鏈](https://github.com/renleihaokun/Mizuki-blog/tree/master/src/data/friends)
+
+## 開發與維護
+
+需求：Node.js `>=22.23.4`、pnpm `10.22.0`。
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+提交變更前：
+
+```powershell
+pnpm check
+pnpm lint
+pnpm check:docs
+pnpm check:styles
+pnpm test-font-compression
+pnpm build
+pnpm verify
+```
+
+Lighthouse 是透過 `pnpm perf:lighthouse` 手動在本機執行。內容同步只有明確設定 `ENABLE_CONTENT_SYNC=true` 才會啟用。
+
+參見：[CONTRIBUTING.md](./CONTRIBUTING.md)、[SECURITY.md](./SECURITY.md)、[文件索引](./docs/README.md)、[授權說明](./NOTICE.md)。
+
+## 授權
+
+本倉庫的修改與工具採用 Apache-2.0。上游模板的 MIT 授權保存在 [LICENSE.MIT](./LICENSE.MIT)。個人文章、照片與身份資訊不另行授權。詳見 [NOTICE.md](./NOTICE.md)。
 
 [mizuki]: https://github.com/matsuzaka-yuki/Mizuki
 [astro]: https://github.com/withastro/astro

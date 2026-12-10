@@ -30,14 +30,46 @@
 
 オリジナルのテンプレートと比較して、本リポジトリには以下の高度なカスタマイズ機能が含まれています：
 
-- **自動テーマ：**  ライト/ダークテーマの自動切り替え。
-- **ライン切り替え：**  ライン切り替えコンポーネント。  
-- **ネットワークチェック：**  「あなたのネットワークをチェック」コンポーネント。  
-- **行旅拾光：**  特設フットプリント（足跡）展示ページ。  
+- **自動テーマ：** ライト/ダークテーマの自動切り替え。
+- **ライン切り替え：** ライン切り替えコンポーネント。
+- **ネットワークチェック：** 「あなたのネットワークをチェック」コンポーネント。
+- **行旅拾光：** 特設フットプリント（足跡）展示ページ。
 
 ---
 
-## [友好的な議論](https://github.com/renleihaokun/Mizuki-blog/issues)と[友鏈の申請](https://github.com/renleihaokun/Mizuki-blog/tree/master/src/data/friends)を歓迎します！
+## コミュニティ
+
+- [Issues](https://github.com/renleihaokun/Mizuki-blog/issues)
+- [友鏈の申請](https://github.com/renleihaokun/Mizuki-blog/tree/master/src/data/friends)
+
+## 開発と保守
+
+必要な環境：Node.js `>=22.23.4`、pnpm `10.22.0`。
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+変更前の確認：
+
+```powershell
+pnpm check
+pnpm lint
+pnpm check:docs
+pnpm check:styles
+pnpm test-font-compression
+pnpm build
+pnpm verify
+```
+
+Lighthouse は `pnpm perf:lighthouse` によるローカル手動確認です。コンテンツ同期は `ENABLE_CONTENT_SYNC=true` を明示した場合のみ有効です。
+
+詳細：[CONTRIBUTING.md](./CONTRIBUTING.md)、[SECURITY.md](./SECURITY.md)、[ドキュメント](./docs/README.md)、[ライセンス通知](./NOTICE.md)。
+
+## ライセンス
+
+本リポジトリの改修とツールは Apache-2.0 です。上流テンプレートの MIT ライセンスは [LICENSE.MIT](./LICENSE.MIT) に保持しています。個人の記事、写真、識別情報は再許諾されません。詳細は [NOTICE.md](./NOTICE.md) を参照してください。
 
 [mizuki]: https://github.com/matsuzaka-yuki/Mizuki
 [astro]: https://github.com/withastro/astro

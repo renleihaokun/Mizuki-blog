@@ -37,7 +37,39 @@ Compared to the original template, this repository includes the following deep c
 
 ---
 
-## Welcome to [friendly discussions](https://github.com/renleihaokun/Mizuki-blog/issues) and [link submissions!](https://github.com/renleihaokun/Mizuki-blog/tree/master/src/data/friends)
+## Development and maintenance
+
+Requirements: Node.js `>=22.23.4`, pnpm `10.22.0`.
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Before submitting changes:
+
+```powershell
+pnpm check
+pnpm lint
+pnpm check:docs
+pnpm check:styles
+pnpm test-font-compression
+pnpm build
+pnpm verify
+```
+
+Performance is a local manual check: `pnpm perf:lighthouse`. Content sync is opt-in with `ENABLE_CONTENT_SYNC=true`.
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md), [SECURITY.md](./SECURITY.md), [documentation](./docs/README.md), and [license notice](./NOTICE.md).
+
+## License
+
+The repository modifications and tooling are Apache-2.0. The upstream template license is preserved in [LICENSE.MIT](./LICENSE.MIT). Personal articles, photos and identity information are not relicensed. See [NOTICE.md](./NOTICE.md).
+
+## Community
+
+- [Issues](https://github.com/renleihaokun/Mizuki-blog/issues)
+- [Friend links](https://github.com/renleihaokun/Mizuki-blog/tree/master/src/data/friends)
 
 [mizuki]: https://github.com/matsuzaka-yuki/Mizuki
 [astro]: https://github.com/withastro/astro
