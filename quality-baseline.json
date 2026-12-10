@@ -1,0 +1,38 @@
+{
+	"version": 1,
+	"updatedAt": "2026-12-09",
+	"eslintWarnings": 93,
+	"important": {
+		"total": 488,
+		"files": {
+			"src/components/common/FloatingButton.astro": 5,
+			"src/components/control/FloatingControls.astro": 34,
+			"src/components/control/LayoutSwitch.svelte": 1,
+			"src/components/control/LightDarkSwitch.svelte": 1,
+			"src/components/FavoriteCard.astro": 1,
+			"src/components/features/auth/PasswordProtection.astro": 6,
+			"src/components/features/settings/WallpaperSwitch.svelte": 6,
+			"src/components/features/toc/MobileTOC.svelte": 1,
+			"src/components/widgets/line-switch/LineSwitch.astro": 5,
+			"src/components/widgets/music-player/MusicPlayer.svelte": 31,
+			"src/components/widgets/music-player/organisms/Playlist.svelte": 6,
+			"src/layouts/Layout.astro": 3,
+			"src/pages/anime.astro": 1,
+			"src/pages/friends.astro": 3,
+			"src/styles/animation-enhancements.css": 8,
+			"src/styles/anime.css": 1,
+			"src/styles/banner.css": 227,
+			"src/styles/encrypted-content.css": 28,
+			"src/styles/expressive-code.css": 4,
+			"src/styles/main.css": 42,
+			"src/styles/markdown-extend.styl": 1,
+			"src/styles/mobile-post-list-fix.css": 51,
+			"src/styles/mobile-transition-fix.css": 3,
+			"src/styles/photoswipe.css": 4,
+			"src/styles/transition.css": 5,
+			"src/styles/twikoo.css": 3,
+			"src/styles/wallpaper-navbar-transparent.css": 1,
+			"src/styles/widget-responsive.css": 6
+		}
+	}
+}

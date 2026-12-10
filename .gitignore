@@ -69,6 +69,3 @@ src/data/bilibili-data.json
 
 # workbuddy 记忆目录
 .workbuddy/
-
-# 本地 agent 说明，不进版本库
-AGENTS.md
