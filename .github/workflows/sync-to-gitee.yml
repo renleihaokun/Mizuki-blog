@@ -30,6 +30,6 @@ jobs:
                     echo "Missing GITEE_TOKEN secret" >&2
                     exit 1
                   fi
-                  auth_header="$(printf 'x-access-token:%s' "$GITEE_TOKEN" | base64 | tr -d '\n')"
+                  auth_header="$(printf 'renleihaokun:%s' "$GITEE_TOKEN" | base64 | tr -d '\n')"
                   git remote add gitee "https://gitee.com/renleihaokun/${{ github.event.repository.name }}.git"
                   git -c http.extraHeader="AUTHORIZATION: basic $auth_header" push --force gitee HEAD:master
