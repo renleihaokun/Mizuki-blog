@@ -23,6 +23,7 @@ jobs:
 
             - name: Push to Gitee
               env:
+                  GITEE_USERNAME: renleihaokun
                   GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
               run: |
                   set -euo pipefail
@@ -30,6 +31,16 @@ jobs:
                     echo "Missing GITEE_TOKEN secret" >&2
                     exit 1
                   fi
-                  auth_header="$(printf 'renleihaokun:%s' "$GITEE_TOKEN" | base64 | tr -d '\n')"
+                  askpass_file="$(mktemp)"
+                  trap 'rm -f "$askpass_file"' EXIT
+                  cat > "$askpass_file" <<'EOF'
+                  #!/bin/sh
+                  case "$1" in
+                    *Username*) printf '%s\n' "$GITEE_USERNAME" ;;
+                    *Password*) printf '%s\n' "$GITEE_TOKEN" ;;
+                    *) exit 1 ;;
+                  esac
+                  EOF
+                  chmod 700 "$askpass_file"
                   git remote add gitee "https://gitee.com/renleihaokun/${{ github.event.repository.name }}.git"
-                  git -c http.extraHeader="AUTHORIZATION: basic $auth_header" push --force gitee HEAD:master
+                  GIT_ASKPASS="$askpass_file" GIT_TERMINAL_PROMPT=0 git push --force gitee HEAD:master
