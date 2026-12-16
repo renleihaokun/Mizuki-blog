@@ -228,47 +228,38 @@ const lines = lineSwitchConfig;
 	import { siteConfig } from "@/config";
 
 	/**
-	 * 探测本机能否访问纯 IPv6 线路（6.blog.haokun.me 只有 AAAA 记录）。
+	 * 判断浏览器当前出口是否具备 IPv6。
 	 *
-	 * 说明与取舍：
-	 * - 本站是纯静态站点，没有运行时服务端，因此无法用「同源端点读取客户端 IP」
-	 *   这种方式判断协议族（`output: "static"` 下这类路由不会产出）。
-	 * - 纯 IPv4 网络下探测 AAAA-only 域名会有一次失败的请求（控制台会出现一条
-	 *   ERR_NAME_NOT_RESOLVED），而且部分网络要等约 20s 才超时。
-	 *   所以**首页不会自动探测**：徽章先显示中性的「需 IPv6」，
-	 *   用户点徽章（或点击该线路）时才真正探测一次，并在 window 上缓存结果。
+	 * 不能直接探测 6.blog.haokun.me：那只能说明「v6 线路当前是否可达」，
+	 * 线路部署中或临时故障时，会把「本机有 IPv6」误判成「需 IPv6」。
+	 * 这里使用双栈 IP 回显接口，返回地址包含冒号就说明实际走的是 IPv6。
+	 * 探测失败返回 null，表示暂时无法判断，不能当成「没有 IPv6」。
 	 */
-	function probeIpv6(): Promise<boolean> {
-		const runtime = window as typeof window & {
-			__lineSwitchIpv6Probe?: Promise<boolean>;
-		};
+	const IP_FAMILY_API = "https://ipv4.4848488.xyz/api/ip";
+	const IPV6_PROBE_TIMEOUT = 6000;
 
-		if (!runtime.__lineSwitchIpv6Probe) {
-			runtime.__lineSwitchIpv6Probe = (async () => {
-				const ctrl = new AbortController();
-				// 超时收紧到 6s：默认要等约 20s，体验太差
-				const tid = setTimeout(() => ctrl.abort(), 6000);
-				try {
-					await fetch(IPV6_ONLY_LINE_ORIGIN + "/", {
-						method: "HEAD",
-						mode: "no-cors",
-						cache: "no-store",
-						signal: ctrl.signal,
-					});
-					return true;
-				} catch {
-					return false;
-				} finally {
-					clearTimeout(tid);
-				}
-			})();
+	type Ipv6Availability = boolean | null;
+
+	async function probeIpv6(): Promise<Ipv6Availability> {
+		const ctrl = new AbortController();
+		const tid = setTimeout(() => ctrl.abort(), IPV6_PROBE_TIMEOUT);
+		try {
+			const response = await fetch(IP_FAMILY_API, {
+				cache: "no-store",
+				signal: ctrl.signal,
+			});
+			if (!response.ok) return null;
+			const data = (await response.json()) as { ip?: unknown };
+			if (typeof data.ip !== "string" || !data.ip.trim()) {
+				return null;
+			}
+			return data.ip.includes(":");
+		} catch {
+			return null;
+		} finally {
+			clearTimeout(tid);
 		}
-
-		return runtime.__lineSwitchIpv6Probe;
 	}
-
-	/** 纯 IPv6 线路的探测地址 */
-	const IPV6_ONLY_LINE_ORIGIN = "https://6.blog.haokun.me";
 
 	class LineSwitchWidget extends HTMLElement {
 		private probing = false;
@@ -285,25 +276,37 @@ const lines = lineSwitchConfig;
 		}
 
 		/**
-		 * 当前网络是否支持 IPv6。
-		 * 请求本站的 /api/ipv6-check：IPv6 到达返回 204，否则返回 421。
-		 * 用同源探测可以避免「先去解析一个 AAAA-only 域名、拿到 ERR_NAME_NOT_RESOLVED
-		 * 再去兜底」这种必然先报一次错的做法。
-		 * 结果缓存在 window 上，多个组件实例共用。
+		 * 当前浏览器出口是否支持 IPv6。
+		 *
+		 * 只有确认支持才缓存 true；false / null 允许用户手动重试，
+		 * 避免一次瞬时失败把页面永久锁死在「需 IPv6」。
 		 */
-		async supportsIpv6(): Promise<boolean> {
+		async supportsIpv6(force = false): Promise<Ipv6Availability> {
 			const runtime = window as typeof window & {
-				__lineSwitchIpv6?: Promise<boolean>;
-				__lineSwitchIpv6Resolved?: boolean;
+				__lineSwitchIpv6Available?: Ipv6Availability;
+				__lineSwitchIpv6Probe?: Promise<Ipv6Availability>;
 			};
 
-			if (!runtime.__lineSwitchIpv6) {
-				runtime.__lineSwitchIpv6 = probeIpv6();
+			if (runtime.__lineSwitchIpv6Available === true) {
+				return true;
+			}
+			if (!force && runtime.__lineSwitchIpv6Available !== undefined) {
+				return runtime.__lineSwitchIpv6Available;
+			}
+			if (runtime.__lineSwitchIpv6Probe) {
+				return runtime.__lineSwitchIpv6Probe;
 			}
 
-			const available = await runtime.__lineSwitchIpv6;
-			runtime.__lineSwitchIpv6Resolved = available;
-			return available;
+			runtime.__lineSwitchIpv6Probe = probeIpv6()
+				.then((available) => {
+					runtime.__lineSwitchIpv6Available = available;
+					return available;
+				})
+				.finally(() => {
+					runtime.__lineSwitchIpv6Probe = undefined;
+				});
+
+			return runtime.__lineSwitchIpv6Probe;
 		}
 
 		async getPing(url: string) {
@@ -387,15 +390,11 @@ const lines = lineSwitchConfig;
 					const baseUrl = link.getAttribute("data-base-url");
 					if (!id || !baseUrl) continue;
 
-					// 纯 IPv6 线路不参与自动测速：
-					// 只有确认本机真的有 v6 才值得测，否则要么白等 20s 超时、
-					// 要么平白产生一次控制台错误。默认给中性徽章，点击才探测。
-					if (this.isIpv6Only(link)) {
-						this.renderPendingIpv6Badge(link);
-						continue;
-					}
-
-					await this.updateBadge(id, baseUrl, false);
+					await this.updateBadge(
+						id,
+						baseUrl,
+						this.isIpv6Only(link),
+					);
 				}
 			} finally {
 				this.probing = false;
@@ -421,46 +420,58 @@ const lines = lineSwitchConfig;
 			badge.setAttribute("aria-label", `${lineName}：${text}（点击重新测速）`);
 		}
 
-		/** 纯 IPv6 线路的默认徽章：中性提示，可点击探测 */
-		private renderPendingIpv6Badge(link: HTMLElement) {
+		/** 明确确认没有 IPv6 时才显示「需 IPv6」 */
+		private renderIpv6UnavailableBadge(link: HTMLElement) {
 			const badge = link.querySelector(".latency-badge");
 			if (!badge) return;
 
-			const resolved = (
-				window as typeof window & {
-					__lineSwitchIpv6Resolved?: boolean;
-				}
-			).__lineSwitchIpv6Resolved;
-
-			if (resolved) {
-				this.setBadgeText(badge, "点击测速");
-				badge.setAttribute("title", "本机支持 IPv6，点击测速");
-			} else {
-				this.setBadgeText(badge, "需 IPv6");
-				badge.setAttribute(
-					"title",
-					resolved === false
-						? "当前网络没有 IPv6，无法访问该线路；点击可重试"
-						: "该线路仅支持 IPv6，点击可检测本机是否可用",
-				);
-			}
+			this.setBadgeText(badge, "需 IPv6");
+			badge.setAttribute(
+				"title",
+				"当前网络没有 IPv6，无法访问该线路；点击可重试",
+			);
 			this.setBadgeState(badge, "muted");
 		}
 
-		async updateBadge(id: string, url: string, ipv6Only: boolean) {
-			const badge = this.querySelector(
-				`[data-line-id="${id}"] .latency-badge`,
-			);
+		/** 探测接口失败时不能误报「需 IPv6」，让用户点击重试 */
+		private renderIpv6UnknownBadge(link: HTMLElement) {
+			const badge = link.querySelector(".latency-badge");
 			if (!badge) return;
 
-			// 纯 IPv6 线路：只有确认本机有 v6 才真的去测，
-			// 否则直接给中性提示（避免必然失败的一次请求 + 控制台报错 + 20s 等待）。
-			if (ipv6Only && !(await this.supportsIpv6())) {
-				const link = this.querySelector(`[data-line-id="${id}"]`);
-				if (link) {
-					this.renderPendingIpv6Badge(link as HTMLElement);
+			this.setBadgeText(badge, "点击测速");
+			badge.setAttribute(
+				"title",
+				"暂时无法确认 IPv6 支持情况，点击重试",
+			);
+			this.setBadgeState(badge, "muted");
+		}
+
+		async updateBadge(
+			id: string,
+			url: string,
+			ipv6Only: boolean,
+			forceIpv6Check = false,
+		) {
+			const link = this.querySelector<HTMLElement>(
+				`[data-line-id="${id}"]`,
+			);
+			const badge = link?.querySelector(".latency-badge");
+			if (!link || !badge) return;
+
+			if (ipv6Only) {
+				this.setBadgeState(badge, "pending");
+				this.setBadgeText(badge, "检测中…");
+				const available = await this.supportsIpv6(forceIpv6Check);
+				if (available === false) {
+					this.renderIpv6UnavailableBadge(link);
+					return;
 				}
-				return;
+				if (available === null) {
+					this.renderIpv6UnknownBadge(link);
+					return;
+				}
+				this.setBadgeState(badge, "pending");
+				this.setBadgeText(badge, "…");
 			}
 
 			// 多次探测取最小值（见 measureLine 注释）：排除冷连接开销与偶发网络尖峰。
@@ -526,38 +537,34 @@ const lines = lineSwitchConfig;
 					const baseUrl = link.getAttribute("data-base-url");
 					if (!baseUrl) return;
 
-					// 纯 IPv6 线路且尚未确认本机有 v6：
-					// 点击改为「就地探测一次并给出结果」，不要静默跳到一个必然失败的域名。
-					if (
-						this.isIpv6Only(link as HTMLElement) &&
-						!(
-							window as typeof window & {
-								__lineSwitchIpv6Resolved?: boolean;
-							}
-						).__lineSwitchIpv6Resolved
-					) {
-						e.preventDefault();
-						const badge = link.querySelector(".latency-badge");
-						if (badge) {
-							this.setBadgeState(badge, "pending");
-							this.setBadgeText(badge, "检测中…");
-						}
-						void this.supportsIpv6().then((available) => {
-							if (available) {
-								// 本机确实有 v6：直接跳转过去
-								window.location.href = baseUrl;
-								return;
-							}
+					// 纯 IPv6 线路：已确认有 v6 才直接跳转；
+					// 未确认或上次判定没有时，先重新检测，避免把线路故障误判成「需 IPv6」。
+					if (this.isIpv6Only(link as HTMLElement)) {
+						const runtime = window as typeof window & {
+							__lineSwitchIpv6Available?: Ipv6Availability;
+						};
+						if (runtime.__lineSwitchIpv6Available !== true) {
+							e.preventDefault();
+							const badge = link.querySelector(".latency-badge");
 							if (badge) {
-								this.setBadgeState(badge, "muted");
-								this.setBadgeText(badge, "需 IPv6");
-								badge.setAttribute(
-									"title",
-									"当前网络没有 IPv6，无法访问该线路；点击可重试",
-								);
+								this.setBadgeState(badge, "pending");
+								this.setBadgeText(badge, "检测中…");
 							}
-						});
-						return;
+							void this.supportsIpv6(true).then((available) => {
+								if (available === true) {
+									// 本机确实有 v6：直接跳转过去
+									window.location.href = baseUrl;
+									return;
+								}
+								const targetLink = link as HTMLElement;
+								if (available === false) {
+									this.renderIpv6UnavailableBadge(targetLink);
+								} else {
+									this.renderIpv6UnknownBadge(targetLink);
+								}
+							});
+							return;
+						}
 					}
 
 					e.preventDefault();
@@ -599,6 +606,7 @@ const lines = lineSwitchConfig;
 							id,
 							url,
 							this.isIpv6Only(link as HTMLElement),
+							true,
 						);
 					};
 					badge.addEventListener("click", retry);
