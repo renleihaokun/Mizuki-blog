@@ -93,7 +93,6 @@
 		"@iconify-json/material-symbols": "^1.2.102",
 		"@iconify-json/mdi": "^1.2.3",
 		"@iconify-json/simple-icons": "^1.2.106",
-		"@iconify-json/uix": "^1.2.0",
 		"@lhci/cli": "^0.17.0",
 		"@rollup/plugin-yaml": "^4.1.2",
 		"@types/hast": "^3.0.5",

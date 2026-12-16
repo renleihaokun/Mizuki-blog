@@ -38,7 +38,7 @@ import { Icon } from "astro-icon/components";
 
 ## 图标集
 
-优先使用 `material-symbols:`。当前依赖还包含 `fa7-solid`、`fa7-regular`、`mdi`、`logos`、`simple-icons`、`uix`。仓库没有 `eos-icons` 依赖，不应在文档或新代码中引用。
+优先使用 `material-symbols:`。当前依赖还包含 `fa7-solid`、`fa7-regular`、`mdi`、`logos`、`simple-icons`。仓库没有 `eos-icons` 依赖，不应在文档或新代码中引用。
 
 ## 相关文件
 
