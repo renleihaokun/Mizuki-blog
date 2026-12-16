@@ -667,7 +667,7 @@ export const lineSwitchConfig: LineSwitchConfig = [
 		nameZh: "IPv6", // 线路名称（中文）
 		url: "https://6.blog.haokun.me",
 		id: "ipv6",
-		icon: "mdi:ip-outline",
+		icon: "uix:ipv6",
 		isLocal: false,
 		size: 27,
 		// 该线路为自部署站点，只有 AAAA 记录，没有 A 记录。

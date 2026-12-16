@@ -234,6 +234,9 @@ importers:
       '@iconify-json/simple-icons':
         specifier: ^1.2.106
         version: 1.2.106
+      '@iconify-json/uix':
+        specifier: ^1.2.0
+        version: 1.2.0
       '@lhci/cli':
         specifier: ^0.17.0
         version: 0.17.0(@types/node@26.6.12)(yauzl@2.10.0)
@@ -1484,6 +1487,9 @@ packages:
 
   '@iconify-json/simple-icons@1.2.106':
     resolution: {integrity: sha512-vN9TaRtJC/tF+reZQplrgRjHn3M88End8R0+vX6Oe+eY9j+MkM+PZoLKOe/F3azT3F4mMeYZUCcMzIC66uSrSA==}
+
+  '@iconify-json/uix@1.2.0':
+    resolution: {integrity: sha512-odvQTqJd57F6RtoTCz2rTuDalwK4W7kbDnKJXjkD3tNSm3xk+Fg+LshinAy+FXe5vEYgzDcpne7BGWQIkuaHhg==, tarball: https://registry.npmjs.org/@iconify-json/uix/-/uix-1.2.0.tgz}
 
   '@iconify/svelte@5.2.5':
     resolution: {integrity: sha512-NaWPXgANsGqPgWFO09vAvHBVmQLlsasDnkLijiNKroh/HU7kpRthFh25yF1HSLBKVtmlg2UFPbYEncTJQCUi4Q==}
@@ -8750,6 +8756,10 @@ snapshots:
       '@iconify/types': 2.0.0
 
   '@iconify-json/simple-icons@1.2.106':
+    dependencies:
+      '@iconify/types': 2.0.0
+
+  '@iconify-json/uix@1.2.0':
     dependencies:
       '@iconify/types': 2.0.0
 
