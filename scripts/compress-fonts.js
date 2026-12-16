@@ -216,7 +216,7 @@ async function fetchMetingPlaylistText() {
 		);
 		let mode = "meting"; // 默认模式
 		let meting_api =
-			"https://www.bilibili.uno/api?server=:server&type=:type&id=:id&auth=:auth&r=:r";
+			"https://api.i-meto.com/meting/api?server=:server&type=:type&id=:id&auth=:auth&r=:r";
 		let meting_id = "14164869977";
 		let meting_server = "netease";
 		let meting_type = "playlist";

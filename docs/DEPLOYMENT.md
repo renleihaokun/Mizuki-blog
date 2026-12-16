@@ -9,6 +9,7 @@
 | `blog.haokun.me` | 腾讯云 EdgeOne | 主站 |
 | `esa.blog.haokun.me` | 阿里云 ESA | 国内备用 |
 | `cf.blog.haokun.me` | Cloudflare | 全球镜像 |
+| `6.blog.haokun.me` | 自部署 | 纯 IPv6 线路（仅 AAAA） |
 | `vercel.blog.haokun.me` | Vercel | 备份与构建源 |
 | `netlify.blog.haokun.me` | Netlify | 备份 |
 | `render.blog.haokun.me` | Render | 备份 |
