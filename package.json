@@ -24,6 +24,7 @@
 		"preinstall": "npx only-allow pnpm",
 		"compress-fonts": "node scripts/compress-fonts.js",
 		"test-font-compression": "node scripts/test-font-compression.js",
+		"test:deploy": "python -m unittest discover -s deploy/oci2/tests -p \"test_*.py\"",
 		"verify": "node scripts/verify-build.mjs",
 		"check:docs": "node scripts/check-docs.mjs",
 		"lhci": "lhci",

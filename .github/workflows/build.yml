@@ -9,7 +9,7 @@ on:
 
 concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
-    cancel-in-progress: true
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
     contents: read
@@ -67,6 +67,18 @@ jobs:
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
 
+            - name: Test deployment helper
+              if: matrix.node == 22
+              run: pnpm test:deploy
+
+            - name: Run ESLint
+              if: matrix.node == 22
+              run: pnpm lint
+
+            - name: Test font compression
+              if: matrix.node == 22
+              run: pnpm test-font-compression
+
             - name: Run Astro Build
               run: pnpm build
               env:
@@ -81,3 +93,82 @@ jobs:
 
             - name: Check style debt
               run: pnpm check:styles
+
+            - name: Package site artifact
+              if: matrix.node == 22 && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  tar --sort=name --mtime='UTC 1970-01-01' --owner=0 --group=0 --numeric-owner -C dist -cf - . | gzip -n > mizuki-dist.tar.gz
+                  ls -lh mizuki-dist.tar.gz
+
+            - name: Upload site artifact
+              if: matrix.node == 22 && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              with:
+                  name: mizuki-dist
+                  path: mizuki-dist.tar.gz
+                  retention-days: 1
+                  if-no-files-found: error
+
+    deploy-oci2:
+        name: Deploy oci2
+        needs: [check, build]
+        if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        runs-on: ubuntu-latest
+        environment:
+            name: oci2-production
+            url: https://6.blog.haokun.me/
+        concurrency:
+            group: deploy-oci2-production
+            cancel-in-progress: false
+        steps:
+            - name: Download verified site artifact
+              uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+              with:
+                  name: mizuki-dist
+                  path: artifact
+
+            - name: Deploy over restricted SSH
+              shell: bash
+              env:
+                  DEPLOY_HOST: ${{ vars.OCI2_DEPLOY_HOST }}
+                  DEPLOY_PORT: ${{ vars.OCI2_DEPLOY_PORT }}
+                  DEPLOY_USER: ${{ vars.OCI2_DEPLOY_USER }}
+                  DEPLOY_SSH_KEY: ${{ secrets.OCI2_DEPLOY_SSH_KEY }}
+                  DEPLOY_KNOWN_HOSTS: ${{ secrets.OCI2_DEPLOY_KNOWN_HOSTS }}
+              run: |
+                  set -euo pipefail
+                  : "${DEPLOY_HOST:?missing OCI2_DEPLOY_HOST}"
+                  : "${DEPLOY_PORT:?missing OCI2_DEPLOY_PORT}"
+                  : "${DEPLOY_USER:?missing OCI2_DEPLOY_USER}"
+                  : "${DEPLOY_SSH_KEY:?missing OCI2_DEPLOY_SSH_KEY}"
+                  : "${DEPLOY_KNOWN_HOSTS:?missing OCI2_DEPLOY_KNOWN_HOSTS}"
+                  test -s artifact/mizuki-dist.tar.gz
+
+                  digest="$(sha256sum artifact/mizuki-dist.tar.gz | awk '{print $1}')"
+                  install -d -m 700 "$RUNNER_TEMP/oci2-deploy"
+                  cleanup() { rm -rf "$RUNNER_TEMP/oci2-deploy"; }
+                  trap cleanup EXIT
+
+                  printf '%s\n' "$DEPLOY_SSH_KEY" > "$RUNNER_TEMP/oci2-deploy/id_ed25519"
+                  printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/oci2-deploy/known_hosts"
+                  chmod 600 "$RUNNER_TEMP/oci2-deploy/id_ed25519" "$RUNNER_TEMP/oci2-deploy/known_hosts"
+
+                  ssh -i "$RUNNER_TEMP/oci2-deploy/id_ed25519" \
+                      -p "$DEPLOY_PORT" \
+                      -T \
+                      -o BatchMode=yes \
+                      -o IdentitiesOnly=yes \
+                      -o StrictHostKeyChecking=yes \
+                      -o UserKnownHostsFile="$RUNNER_TEMP/oci2-deploy/known_hosts" \
+                      -o ClearAllForwardings=yes \
+                      -o ProxyCommand=none \
+                      -o ConnectTimeout=15 \
+                      -o ServerAliveInterval=15 \
+                      -o ServerAliveCountMax=4 \
+                      "$DEPLOY_USER@$DEPLOY_HOST" \
+                      "deploy ${GITHUB_SHA} ${digest}" \
+                      < artifact/mizuki-dist.tar.gz
+
+                  echo "Deployed ${GITHUB_SHA} (${digest})"
