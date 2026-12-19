@@ -1,12 +1,17 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
+import { getResolvedTickets } from "@/data/tickets";
+import { TRAIN_CODE_REGEX } from "@/utils/ticket/train-rules";
+
 export interface FavoriteItem {
 	id: string;
 	src: string;
 	alt: string;
 	title: string;
+	caption?: string;
 	date: string;
+	time?: string;
 	mtime: number;
 	birthtime: number;
 	sequence: number;
@@ -51,8 +56,8 @@ function parseFileInfo(fileName: string, fileMtime: Date) {
 			continue;
 		}
 
-		// 匹配车次 (G/D/K/T/Z/S/C + 数字 或 纯四位数字)
-		const trainMatch = part.match(/^([GDKTZSC]\d{1,4}|\d{4})$/i);
+		// 匹配车次 (兼容 2026 国铁新旧两版字头：X/G/T/K/D/C/S/Z/N/V/Y/L + 数字，或纯四位数字)
+		const trainMatch = part.match(TRAIN_CODE_REGEX);
 		if (trainMatch) {
 			type = "TRAIN";
 			code = trainMatch[0].toUpperCase();
@@ -100,72 +105,101 @@ function parseFileInfo(fileName: string, fileMtime: Date) {
 }
 
 export async function scanFavorites(): Promise<FavoriteItem[]> {
-	const favoritesDir = path.join(process.cwd(), "public/images/favorites");
 	const items: FavoriteItem[] = [];
+
+	// 1. 载入结构化国铁车票数据（构建期渲染为 /tickets/<id>.webp 静态图片）
+	const tickets = getResolvedTickets();
+	for (const ticket of tickets) {
+		const dateTs = new Date(ticket.date).getTime();
+		items.push({
+			id: ticket.id,
+			src: ticket.imageSrc,
+			alt: ticket.caption,
+			title: ticket.title,
+			caption: ticket.caption,
+			date: ticket.date,
+			time: ticket.time,
+			mtime: dateTs,
+			birthtime: dateTs,
+			sequence: ticket.seq,
+			meta: {
+				type: "TRAIN",
+				code: ticket.train,
+			},
+		});
+	}
+
+	// 2. 扫描 public/images/favorites/ 下的原图藏品（机票、磁悬浮、景点门票等）
+	const favoritesDir = path.join(process.cwd(), "public/images/favorites");
 
 	if (!fs.existsSync(favoritesDir)) {
 		try {
 			fs.mkdirSync(favoritesDir, { recursive: true });
 		} catch {}
-		return [];
-	}
+	} else {
+		function walkDir(currentPath: string) {
+			const files = fs.readdirSync(currentPath, { withFileTypes: true });
 
-	function walkDir(currentPath: string) {
-		const files = fs.readdirSync(currentPath, { withFileTypes: true });
+			for (const file of files) {
+				const filePath = path.join(currentPath, file.name);
+				if (file.isDirectory()) {
+					walkDir(filePath);
+				} else {
+					const ext = path.extname(file.name).toLowerCase();
+					if (
+						[
+							".jpg",
+							".jpeg",
+							".png",
+							".gif",
+							".webp",
+							".svg",
+							".avif",
+							".bmp",
+						].includes(ext)
+					) {
+						const stats = fs.statSync(filePath);
+						const relativePath = path.relative(
+							path.join(process.cwd(), "public"),
+							filePath,
+						);
 
-		for (const file of files) {
-			const filePath = path.join(currentPath, file.name);
-			if (file.isDirectory()) {
-				walkDir(filePath);
-			} else {
-				const ext = path.extname(file.name).toLowerCase();
-				if (
-					[
-						".jpg",
-						".jpeg",
-						".png",
-						".gif",
-						".webp",
-						".svg",
-						".avif",
-						".bmp",
-					].includes(ext)
-				) {
-					const stats = fs.statSync(filePath);
-					const relativePath = path.relative(
-						path.join(process.cwd(), "public"),
-						filePath,
-					);
+						const baseName = path.basename(file.name, ext);
+						const info = parseFileInfo(baseName, stats.mtime);
 
-					const baseName = path.basename(file.name, ext);
-					const info = parseFileInfo(baseName, stats.mtime);
-
-					items.push({
-						id: baseName + stats.mtimeMs,
-						src: `/${relativePath.replace(/\\/g, "/")}`,
-						alt: info.title,
-						title: info.title,
-						date: info.date,
-						mtime: new Date(info.date).getTime(),
-						birthtime: stats.birthtimeMs || stats.ctimeMs,
-						sequence: info.sequence,
-						meta: info.meta,
-					});
+						items.push({
+							id: baseName,
+							src: `/${relativePath.replace(/\\/g, "/")}`,
+							alt: info.title,
+							title: info.title,
+							date: info.date,
+							mtime: new Date(info.date).getTime(),
+							birthtime: stats.birthtimeMs || stats.ctimeMs,
+							sequence: info.sequence,
+							meta: info.meta,
+						});
+					}
 				}
 			}
 		}
+
+		walkDir(favoritesDir);
 	}
 
-	walkDir(favoritesDir);
-
-	// 综合排序逻辑
+	// 3. 综合排序逻辑
 	return items.sort((a, b) => {
-		// 1. 首先按记录日期 (date) 降序排列
+		// 首先按记录日期 (date) 降序排列
 		if (b.mtime !== a.mtime) {
 			return b.mtime - a.mtime;
 		}
-		// 2. 如果日期相同，按文件名序号 (sequence) 降序排列
-		// 这样序号大的在上面，序号小的在下面
-		return b.sequence - a.sequence;
+		// 日期相同，按同日序号 (sequence) 降序排列
+		if (b.sequence !== a.sequence) {
+			return b.sequence - a.sequence;
+		}
+		// 序号也相同，按开车时刻降序排列
+		if (a.time && b.time && a.time !== b.time) {
+			return b.time.localeCompare(a.time);
+		}
+		return b.id.localeCompare(a.id);
 	});
 }

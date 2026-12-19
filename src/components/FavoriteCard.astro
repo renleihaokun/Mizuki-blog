@@ -12,7 +12,7 @@ const code = item.meta?.code || "MEMO";
 			href="javascript:void(0)"
 			data-src={item.src}
 			data-fancybox="gallery"
-			data-caption={item.title}
+			data-caption={item.caption || item.title}
 			class="block cursor-pointer"
 		>
 			<img
