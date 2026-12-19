@@ -42,7 +42,7 @@ pnpm preview --port 4322
 
 - 8 条线路全部显示。
 - 延迟徽章可重测。
-- IPv6-only 线路在纯 IPv4 网络显示「需 IPv6」。
+- IPv6-only 线路在纯 IPv4 网络显示 `ERR`，可点击重试。
 - 切换线路后保留当前路径。
 
 ## 4. SEO 产物

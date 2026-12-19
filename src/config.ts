@@ -670,9 +670,6 @@ export const lineSwitchConfig: LineSwitchConfig = [
 		icon: "/assets/line-switch/icons/oracle.svg",
 		isLocal: true,
 		size: 27,
-		// 该线路为自部署站点，只有 AAAA 记录，没有 A 记录。
-		// 纯 IPv4 网络的访客无法访问，界面应显示「需 IPv6」而不是 ERR。
-		ipv6Only: true,
 	},
 	{
 		nameEn: "EdgeOne",
