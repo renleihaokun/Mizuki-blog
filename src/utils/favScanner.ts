@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { getResolvedTickets } from "@/data/tickets";
+import { getResolvedJrTickets, getResolvedTickets } from "@/data/tickets";
 import { TRAIN_CODE_REGEX } from "@/utils/ticket/train-rules";
 
 export interface FavoriteItem {
@@ -119,6 +119,28 @@ export async function scanFavorites(): Promise<FavoriteItem[]> {
 			caption: ticket.caption,
 			date: ticket.date,
 			time: ticket.time,
+			mtime: dateTs,
+			birthtime: dateTs,
+			sequence: ticket.seq,
+			meta: {
+				type: "TRAIN",
+				code: ticket.train,
+			},
+		});
+	}
+
+	// 1.5 载入结构化 JR 新干线 MARS 磁票数据（构建期渲染为 /tickets/<id>.webp）
+	const jrTickets = getResolvedJrTickets();
+	for (const ticket of jrTickets) {
+		const dateTs = new Date(ticket.date).getTime();
+		items.push({
+			id: ticket.id,
+			src: ticket.imageSrc,
+			alt: ticket.caption,
+			title: ticket.title,
+			caption: ticket.caption,
+			date: ticket.date,
+			time: ticket.departTime,
 			mtime: dateTs,
 			birthtime: dateTs,
 			sequence: ticket.seq,

@@ -1,23 +1,33 @@
 import type { APIContext, GetStaticPaths } from "astro";
 
-import { getResolvedTickets } from "@/data/tickets";
-import type { ResolvedTrainTicket } from "@/types/ticket";
+import { getResolvedJrTickets, getResolvedTickets } from "@/data/tickets";
+import type { ResolvedJrTicket, ResolvedTrainTicket } from "@/types/ticket";
+import { renderJrTicketWebp } from "@/utils/ticket/jr-renderer";
 import { renderTicketWebp } from "@/utils/ticket/renderer";
 
 export const prerender = true;
 
+type TicketRouteProps =
+	| { kind: "cr"; ticket: ResolvedTrainTicket }
+	| { kind: "jr"; ticket: ResolvedJrTicket };
+
 export const getStaticPaths: GetStaticPaths = async () => {
-	const tickets = getResolvedTickets();
-	return tickets.map((ticket) => ({
+	const crPaths = getResolvedTickets().map((ticket) => ({
 		params: { id: ticket.id },
-		props: { ticket },
+		props: { kind: "cr" as const, ticket },
 	}));
+	const jrPaths = getResolvedJrTickets().map((ticket) => ({
+		params: { id: ticket.id },
+		props: { kind: "jr" as const, ticket },
+	}));
+	return [...crPaths, ...jrPaths];
 };
 
-export async function GET({
-	props,
-}: APIContext<{ ticket: ResolvedTrainTicket }>) {
-	const webp = await renderTicketWebp(props.ticket);
+export async function GET({ props }: APIContext<TicketRouteProps>) {
+	const webp =
+		props.kind === "jr"
+			? await renderJrTicketWebp(props.ticket)
+			: await renderTicketWebp(props.ticket);
 
 	return new Response(new Uint8Array(webp), {
 		headers: {

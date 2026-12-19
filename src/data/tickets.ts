@@ -1,4 +1,6 @@
 import type {
+	JrTicketInput,
+	ResolvedJrTicket,
 	ResolvedTrainTicket,
 	TicketDefaults,
 	TrainTicketInput,
@@ -31,6 +33,45 @@ const NATIONAL_DAY_NOTICE: [string, string] = [
  */
 export const ticketsData: TrainTicketInput[] = [
 	// ==================== 2026 ====================
+	{
+		train: "G1730",
+		from: "武汉",
+		to: "苏州北",
+		date: "2026-12-18",
+		time: "10:45",
+		seat: "06车02F号",
+		seatClass: "二等座",
+		price: 243,
+		gate: "A2", // TODO: 暂按武汉站合武方向历史高频口推理，待回宿舍核对行程提示单（亦可能为 B2）
+		badge: "学",
+	},
+	{
+		train: "G3263",
+		from: "苏州南",
+		to: "汉口",
+		date: "2026-10-07",
+		time: "14:12",
+		seat: "02车02F号",
+		seatClass: "二等座",
+		price: 260,
+		gate: "2B", // TODO: 暂按苏州南站沪苏湖西行湖州/汉口方向推理，待回宿舍核对行程提示单（亦可能为 2A）
+		badge: "惠",
+		remark: "始发改签",
+		noticeLines: NATIONAL_DAY_NOTICE,
+	},
+	{
+		train: "G3384",
+		from: "汉口",
+		to: "苏州新区",
+		date: "2026-10-01",
+		time: "08:55",
+		seat: "15车11F号",
+		seatClass: "二等座",
+		price: 319,
+		gate: "二楼5A", // TODO: 暂按汉口站沪蓉东行高架层 16 编后段推理，待回宿舍核对行程提示单（亦可能为二楼 6A/6B）
+		badge: "惠",
+		noticeLines: NATIONAL_DAY_NOTICE,
+	},
 	{
 		train: "G1736",
 		from: "苏州北",
@@ -821,4 +862,123 @@ export function getResolvedTickets(): ResolvedTrainTicket[] {
 		);
 	}
 	return resolvedCache;
+}
+
+/**
+ * JR 新干线 MARS 磁票结构化数据源（构建期按 1:1 比例渲染为 /tickets/<id>.webp）。
+ * 后续若补录 2025-08-06 京都 → 东京 等新干线车票，可直接按同样结构追加。
+ */
+export const jrTicketsData: JrTicketInput[] = [
+	{
+		mode: "reserved",
+		company: "JR-C",
+		paymentMark: "海C",
+		serviceLabel: "smart EX",
+		rCode: "R987",
+		ticketTitle: "乗車券・新幹線特急券",
+		titleAsterisks: 7,
+		planCode: "(企)830",
+		shinkansenBlocks: [true, true, true, true, false, false],
+		from: "東京",
+		fromEn: "TOKYO",
+		fromZh: "东京",
+		to: "新大阪",
+		toEn: "SHIN-OSAKA",
+		toZh: "新大阪",
+		date: "2025-08-09",
+		departTime: "18:21",
+		arriveTime: "20:48",
+		cCode: "C20",
+		train: "NOZOMI 259",
+		car: "1",
+		seat: "2-D",
+		noSmoking: true,
+		price: "14,920",
+		expressPriceText: "特6,010",
+		notice: "Invalid for conventional lines",
+		issueInfo: "2025.-8.-8海EX予約096(3-  )",
+		issueNo: "44029-01",
+		bottomRightCode: "88",
+	},
+	{
+		id: "2025-08-06_JR_SHINKANSEN_KYOTO_TOKYO",
+		mode: "non-reserved",
+		company: "JR-C",
+		// 京都站自助机现金购票两张套票之一：新幹線自由席特急券（当地时间 13:30 班次为 のぞみ254号）
+		ticketTitle: "新幹線自由席特急券",
+		titleAsterisks: 0,
+		shinkansenBlocks: [true, true, true, true, false, false],
+		from: "京都",
+		fromZh: "京都",
+		to: "東京",
+		toZh: "东京",
+		date: "2025-08-06",
+		departTime: "13:30",
+		nonReservedNote: "途中出場できません。",
+		train: "自由席特急券",
+		price: "4,960",
+		notice: "自由席に限り乗車できます",
+		issueInfo: "2025.-8.-6   京都駅ＭＶ発行",
+		issueNo: "30806-02",
+		areaCodeText: "(3- ) R012 C50",
+		bottomRightCode: "63",
+		seq: 2,
+	},
+	{
+		id: "2025-08-06_JR_FARE_KYOTO_TOKYO",
+		mode: "fare",
+		company: "JR-C",
+		// 京都站自助机现金购票两张套票之一：普通乗車券（513.6km，4日間有効）
+		ticketTitle: "乗車券",
+		titleAsterisks: 0,
+		shinkansenBlocks: [],
+		from: "京都市内",
+		fromAreaChar: "京",
+		fromZh: "京都",
+		to: "東京都区内",
+		toAreaChar: "区",
+		toZh: "东京",
+		date: "2025-08-06",
+		validUntilDate: "2025-08-09",
+		departTime: "13:30",
+		via: "新幹線",
+		train: "乗車券",
+		price: "8,360",
+		notice: "券面表示の都区市内各駅下車前途無効",
+		issueInfo: "2025.-8.-6   京都駅ＭＶ発行",
+		issueNo: "30806-01",
+		areaCodeText: "(3- ) R012 C50",
+		bottomRightCode: "62",
+		seq: 1,
+	},
+];
+
+let resolvedJrCache: ResolvedJrTicket[] | null = null;
+
+export function getResolvedJrTickets(): ResolvedJrTicket[] {
+	if (!resolvedJrCache) {
+		resolvedJrCache = jrTicketsData.map((item) => {
+			const mode = item.mode ?? "reserved";
+			const slug = item.train.replace(/\s+/g, "").toUpperCase();
+			const seqPart = item.seq !== undefined ? `_${item.seq}` : "";
+			const id = item.id?.trim() || `${item.date}_${slug}${seqPart}`;
+			const title = `${item.fromZh} → ${item.toZh}`;
+			const caption = `${item.train} · ${title} (${item.date})`;
+			return {
+				...item,
+				id,
+				mode,
+				titleAsterisks: item.titleAsterisks ?? (mode === "reserved" ? 7 : 0),
+				shinkansenBlocks:
+					item.shinkansenBlocks ??
+					(mode === "fare" ? [] : [true, true, true, true, false, false]),
+				noSmoking: item.noSmoking ?? mode === "reserved",
+				seq: item.seq ?? 0,
+				title,
+				caption,
+				imageSrc: `/tickets/${id}.webp`,
+			};
+		});
+	}
+	return resolvedJrCache;
 }

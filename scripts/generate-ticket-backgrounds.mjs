@@ -30,6 +30,7 @@ const FONT_FILES = [
 	"NimbusRomNo9L-Regu.woff2",
 	"traincode.woff2",
 	"simhei.woff2",
+	"JF-Dot-Ayu20.woff2",
 ];
 
 function parseSimticketDir(argv) {
@@ -88,6 +89,28 @@ async function buildRedBackground(simticketDir) {
 	console.log(`Generated ${outPath} (${W}x${H}, ${sizeKb} KB)`);
 }
 
+async function buildJrCentralBackground(simticketDir) {
+	// JR MARS 85mm×57.5mm（simticket 5× HD: 310×5 × 210×5 = 1550×1050）
+	const W = 1550;
+	const H = 1050;
+	const srcPath = path.join(
+		simticketDir,
+		"src",
+		"assets",
+		"tickets",
+		"jr_c.jpg",
+	);
+	const outPath = path.join(outDir, "jr-c-bg.png");
+
+	await sharp(srcPath)
+		.resize(W, H, { kernel: sharp.kernel.lanczos3, fit: "fill" })
+		.png({ compressionLevel: 9 })
+		.toFile(outPath);
+
+	const sizeKb = (fs.statSync(outPath).size / 1024).toFixed(1);
+	console.log(`Generated ${outPath} (${W}x${H}, ${sizeKb} KB)`);
+}
+
 function copyFonts(simticketDir) {
 	fs.mkdirSync(fontsOutDir, { recursive: true });
 	const srcFontsDir = path.join(simticketDir, "src", "assets", "fonts");
@@ -106,6 +129,7 @@ async function main() {
 	const simticketDir = parseSimticketDir(process.argv.slice(2));
 	await buildBlueBackground(simticketDir);
 	await buildRedBackground(simticketDir);
+	await buildJrCentralBackground(simticketDir);
 	copyFonts(simticketDir);
 }
 

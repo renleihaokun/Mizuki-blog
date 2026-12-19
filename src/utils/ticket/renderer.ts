@@ -829,11 +829,12 @@ export async function renderTicketWebp(
 
 	// 13. 乘车提示 / 报销状态行（info1 at lineHeights[2], info3 at lineHeights[3]）
 	const info1 =
-		ticket.variant === "boarding"
+		ticket.remark ||
+		(ticket.variant === "boarding"
 			? "限乘当日当次车"
 			: ticket.refundFee
 				? "退票费"
-				: "";
+				: "");
 	const info3 = ticket.variant === "reimbursement" ? "仅供报销使用" : "";
 
 	ctx.fillStyle = INK_BLACK;
@@ -939,7 +940,7 @@ export async function renderTicketWebp(
 
 	const pngBuffer = await canvas.encode("png");
 	const webpBuffer = await sharp(pngBuffer)
-		.webp({ quality: 80, effort: 6 })
+		.webp({ quality: 80, effort: 4 })
 		.toBuffer();
 
 	try {

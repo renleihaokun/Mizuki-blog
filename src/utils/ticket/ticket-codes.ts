@@ -170,6 +170,7 @@ export function resolveTrainTicket(
 		gateRaw: input.gateRaw ?? false,
 		badge: input.badge?.trim() ?? "",
 		refundFee: input.refundFee ?? false,
+		remark: input.remark?.trim() ?? "",
 		color,
 		variant,
 		noticeLines: input.noticeLines ?? DEFAULT_NOTICE_LINES,
