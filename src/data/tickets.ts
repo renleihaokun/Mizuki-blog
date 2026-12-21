@@ -34,6 +34,18 @@ const NATIONAL_DAY_NOTICE: [string, string] = [
 export const ticketsData: TrainTicketInput[] = [
 	// ==================== 2026 ====================
 	{
+		train: "G1776",
+		from: "苏州北",
+		to: "武汉",
+		date: "2026-12-20",
+		time: "15:48",
+		seat: "02车03F号(静)",
+		seatClass: "二等座",
+		price: 234,
+		gate: "1A",
+		badge: "学",
+	},
+	{
 		train: "G1730",
 		from: "武汉",
 		to: "苏州北",
@@ -42,7 +54,6 @@ export const ticketsData: TrainTicketInput[] = [
 		seat: "06车02F号",
 		seatClass: "二等座",
 		price: 243,
-		gate: "A2", // TODO: 暂按武汉站合武方向历史高频口推理，待回宿舍核对行程提示单（亦可能为 B2）
 		badge: "学",
 	},
 	{
@@ -51,11 +62,10 @@ export const ticketsData: TrainTicketInput[] = [
 		to: "汉口",
 		date: "2026-10-07",
 		time: "14:12",
-		seat: "02车02F号",
+		seat: "02车02F号(静)",
 		seatClass: "二等座",
 		price: 260,
-		gate: "2B", // TODO: 暂按苏州南站沪苏湖西行湖州/汉口方向推理，待回宿舍核对行程提示单（亦可能为 2A）
-		badge: "惠",
+		badge: "学",
 		remark: "始发改签",
 		noticeLines: NATIONAL_DAY_NOTICE,
 	},
@@ -68,7 +78,7 @@ export const ticketsData: TrainTicketInput[] = [
 		seat: "15车11F号",
 		seatClass: "二等座",
 		price: 319,
-		gate: "二楼5A", // TODO: 暂按汉口站沪蓉东行高架层 16 编后段推理，待回宿舍核对行程提示单（亦可能为二楼 6A/6B）
+		gate: "二楼8A",
 		badge: "惠",
 		noticeLines: NATIONAL_DAY_NOTICE,
 	},
