@@ -351,6 +351,7 @@ export const zh_TW: Translation = {
 	[Key.profileStatsPageViews]: "瀏覽次數",
 	[Key.profileStatsVisits]: "造訪次數",
 	[Key.profileStatsUnavailable]: "統計不可用",
+	[Key.latestCommit]: "最新提交",
 
 	// 頁面瀏覽統計
 	[Key.pageViewsLoading]: "統計載入中...",

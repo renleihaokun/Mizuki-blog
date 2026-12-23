@@ -340,6 +340,7 @@ enum I18nKey {
 	profileStatsPageViews = "profileStatsPageViews",
 	profileStatsVisits = "profileStatsVisits",
 	profileStatsUnavailable = "profileStatsUnavailable",
+	latestCommit = "latestCommit",
 
 	// 页面访问量统计
 	pageViewsLoading = "pageViewsLoading",

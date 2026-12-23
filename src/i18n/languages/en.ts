@@ -363,6 +363,7 @@ export const en: Translation = {
 	[Key.profileStatsPageViews]: "Page views",
 	[Key.profileStatsVisits]: "Visits",
 	[Key.profileStatsUnavailable]: "Stats unavailable",
+	[Key.latestCommit]: "Latest commit",
 
 	// Page Views Stats
 	[Key.pageViewsLoading]: "Loading stats...",

@@ -350,6 +350,7 @@ export const zh_CN: Translation = {
 	[Key.profileStatsPageViews]: "浏览量",
 	[Key.profileStatsVisits]: "访问次数",
 	[Key.profileStatsUnavailable]: "统计不可用",
+	[Key.latestCommit]: "最新提交",
 
 	// 页面访问量统计
 	[Key.pageViewsLoading]: "统计加载中...",

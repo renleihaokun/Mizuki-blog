@@ -366,6 +366,7 @@ export const ja: Translation = {
 	[Key.profileStatsPageViews]: "ページの閲覧",
 	[Key.profileStatsVisits]: "訪問",
 	[Key.profileStatsUnavailable]: "統計は利用できません",
+	[Key.latestCommit]: "最新コミット",
 
 	// ページ閲覧の統計
 	[Key.pageViewsLoading]: "統計を読み込み中...",

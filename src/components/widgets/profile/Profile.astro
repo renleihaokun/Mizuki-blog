@@ -1,11 +1,26 @@
 ---
 import { Icon } from "astro-icon/components";
 import { profileConfig } from "../../../config";
+import { buildInfo } from "../../../utils/build-info";
 import { url } from "../../../utils/url-utils";
 import Image from "../../atoms/Image/Image.astro";
 import TypewriterText from "../../atoms/typewriter-text/TypewriterText.astro";
 import I18nKey from "../../../i18n/i18nKey";
 import { i18n } from "../../../i18n/translation";
+
+const latestCommitLabel = i18n(I18nKey.latestCommit);
+const versionLabel = buildInfo.version
+	? `v${buildInfo.version.replace(/^v/i, "")}`
+	: null;
+const latestCommitTitle =
+	[versionLabel, buildInfo.commitSubject].filter(Boolean).join(" · ") ||
+	undefined;
+const latestCommitAriaLabel = [buildInfo.shortCommit, buildInfo.commitSubject]
+	.filter(Boolean)
+	.join(" · ");
+const commitDateShort =
+	buildInfo.commitDateShort ?? buildInfo.commitDate?.slice(0, 10) ?? null;
+const commitDateTime = buildInfo.commitDate ?? commitDateShort;
 ---
 
 <div class="card-base p-3">
@@ -107,6 +122,53 @@ import { i18n } from "../../../i18n/translation";
 				>
 			</div>
 		</div>
+		{
+			buildInfo.shortCommit && (
+				<div class="latest-commit-container">
+					<hr class="my-2 border-t border-dashed border-black/10 dark:border-white/10 transition-colors duration-150" />
+					<div class="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-sm text-50 mt-2 text-center transition-colors duration-150">
+						<span class="inline-flex items-center gap-1">
+							<Icon
+								name="fa7-brands:git-alt"
+								class="text-50 text-sm"
+								aria-hidden="true"
+							/>
+							<span>{latestCommitLabel}</span>
+						</span>
+						{buildInfo.commitUrl ? (
+							<a
+								href={buildInfo.commitUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="font-mono font-semibold text-[var(--primary)] hover:underline"
+								title={latestCommitTitle}
+								aria-label={latestCommitAriaLabel}
+							>
+								{buildInfo.shortCommit}
+							</a>
+						) : (
+							<span
+								class="font-mono font-semibold text-[var(--primary)]"
+								title={latestCommitTitle}
+								aria-label={latestCommitAriaLabel}
+							>
+								{buildInfo.shortCommit}
+							</span>
+						)}
+						{commitDateShort && (
+							<>
+								<span aria-hidden="true">·</span>
+								<time
+									datetime={commitDateTime ?? commitDateShort}
+								>
+									{commitDateShort}
+								</time>
+							</>
+						)}
+					</div>
+				</div>
+			)
+		}
 	</div>
 </div>
 
