@@ -276,3 +276,7 @@ permalink: "sixiangdaode-fazhi-review"
 ---
 
 > 📝 **考前速记**：绪论（德法关系·素质·素养）→ 一章（态度·矛盾）→ 二章（信念·理想现实）→ 三章（崇尚精神·四大精神）→ 四章（核心价值）→ 五章（道德含义·马义道德·传统美德·网络公德）→ 六章（法律运行·法治体系·四法·法治思维·人身权利·提升素养）
+
+---
+
+![AI写作](https://img.shields.io/badge/此文为AI写作-AI整理-blue?style=flat-square)
