@@ -195,4 +195,4 @@ permalink: "maogai-review"
 
 ---
 
-![AI写作](https://img.shields.io/badge/此文为AI写作-AI整理-blue?style=flat-square)
+![AI写作](https://img.shields.io/badge/此文为AI写作-Gemini_Neon_%2B_Gemini_Helium-blue?style=flat-square)
