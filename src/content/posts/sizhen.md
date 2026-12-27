@@ -6,7 +6,7 @@ description: 我学的不是理科吗
 tags: [思政]
 category: Note
 licenseName: "CC BY 4.0"
-author: renleihaokun, Mimo
+author: Mimo, renleihaokun
 draft: false
 date: 2026-07-02
 pubDate: 2026-07-02
