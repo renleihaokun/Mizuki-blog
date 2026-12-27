@@ -260,12 +260,16 @@ const { headings = [] } = Astro.props;
 
 			let hasVisibleItem = false;
 			let visibleCount = 0;
+			const isReadingMode =
+				document.documentElement.classList.contains("reading-mode");
 
 			for (const item of items) {
 				const key = item.getAttribute("data-control-key");
 				let visible = true;
 
-				if (key === "toc") {
+				if (isReadingMode && (key === "home" || key === "music")) {
+					visible = false;
+				} else if (key === "toc") {
 					visible = isButtonVisible("floating-toc-btn");
 				} else if (key === "home") {
 					visible = isButtonVisible("back-to-home-btn");
@@ -426,6 +430,10 @@ const { headings = [] } = Astro.props;
 			initFloatingControlVisibility,
 		);
 		window.addEventListener("music-sidebar:state", handleMusicPanelState);
+		window.addEventListener(
+			"reading-mode:change",
+			updateFloatingControlVisibility,
+		);
 		window.addEventListener(
 			"mermaid:render:start",
 			handleMermaidRenderStart,

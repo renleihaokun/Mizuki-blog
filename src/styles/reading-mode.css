@@ -1,0 +1,500 @@
+/* 纯净阅读模式样式（不增加 CSS 债务） */
+
+:root {
+  --reading-max-width: 68rem;
+  --reading-font-scale: 1.08;
+}
+
+html.reading-mode[data-reading-width="wide"] {
+  --reading-max-width: min(84rem, calc(100vw - 3rem));
+}
+
+/* 切换瞬间关闭位移与宽度过渡，仅在测量/补偿锚点帧使用 */
+html.reading-mode-switching #main-content-shell,
+html.reading-mode-switching #main-grid,
+html.reading-mode-switching #post-container,
+html.reading-mode-switching #post-container .markdown-content {
+  transition: none;
+}
+
+/* ==========================================================================
+   进入 / 退出过渡编排（GPU transform + opacity，避免动画化 grid-template-columns）
+   ========================================================================== */
+
+@keyframes reading-chrome-in-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes reading-chrome-in-right {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes reading-chrome-in-top {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes reading-chrome-in-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* 退出后锁定外围元素的入场动画，防止从 display: none 恢复或过渡结束时反复闪回 opacity: 0 重播
+   置于 entering-chrome / returning-chrome 之前，确保后续再次进入/退出仍可正常触发容器过渡 */
+html.reading-mode-settled #sidebar,
+html.reading-mode-settled #sidebar .onload-animation,
+html.reading-mode-settled #right-sidebar,
+html.reading-mode-settled #right-sidebar .onload-animation,
+html.reading-mode-settled #top-row,
+html.reading-mode-settled #top-row .onload-animation,
+html.reading-mode-settled #navbar,
+html.reading-mode-settled #banner-wrapper,
+html.reading-mode-settled #banner-wrapper .onload-animation,
+html.reading-mode-settled #banner-wrapper .banner-title,
+html.reading-mode-settled #banner-wrapper .banner-subtitle,
+html.reading-mode-settled #banner-credit,
+html.reading-mode-settled #toc-wrapper,
+html.reading-mode-settled .footer,
+html.reading-mode-settled [data-reading-hide],
+html.reading-mode-settled [data-reading-hide] .onload-animation,
+html.reading-mode-settled [data-reading-mode-toggle] {
+  animation: none;
+  opacity: 1;
+}
+
+/* 阶段一（进入前）：外围干扰元素平滑淡出滑离 */
+html.reading-mode-entering-chrome #sidebar,
+html.reading-mode-entering-chrome #right-sidebar,
+html.reading-mode-entering-chrome #top-row,
+html.reading-mode-entering-chrome #navbar,
+html.reading-mode-entering-chrome #banner-wrapper,
+html.reading-mode-entering-chrome #banner-credit,
+html.reading-mode-entering-chrome #toc-wrapper,
+html.reading-mode-entering-chrome .footer,
+html.reading-mode-entering-chrome [data-reading-hide],
+html.reading-mode-entering-chrome [data-reading-mode-toggle] {
+  animation: none;
+  pointer-events: none;
+  transition:
+    opacity 200ms cubic-bezier(0.4, 0, 1, 1),
+    transform 220ms cubic-bezier(0.4, 0, 1, 1);
+}
+
+html.reading-mode-entering-chrome #sidebar {
+  opacity: 0;
+  transform: translate3d(-24px, 0, 0);
+}
+
+html.reading-mode-entering-chrome #right-sidebar {
+  opacity: 0;
+  transform: translate3d(24px, 0, 0);
+}
+
+html.reading-mode-entering-chrome #top-row,
+html.reading-mode-entering-chrome #banner-wrapper,
+html.reading-mode-entering-chrome #banner-credit {
+  opacity: 0;
+  transform: translate3d(0, -22px, 0);
+}
+
+html.reading-mode-entering-chrome #toc-wrapper,
+html.reading-mode-entering-chrome .footer,
+html.reading-mode-entering-chrome [data-reading-hide],
+html.reading-mode-entering-chrome [data-reading-mode-toggle] {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+}
+
+html.reading-mode-entering-chrome [data-reading-dim] {
+  opacity: 0.7;
+  transition: opacity 200ms ease;
+}
+
+html.reading-mode-entering-chrome #post-container {
+  transform-origin: top center;
+  opacity: 0.86;
+  transform: scale(0.99);
+  transition:
+    opacity 200ms ease,
+    transform 200ms cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* 阶段一（退出前）：收起工具条与进度条，正文卡片轻微柔和收缩 */
+html.reading-mode.reading-mode-leaving .reading-toolbar {
+  opacity: 0;
+  transform: translateY(-0.5rem);
+  pointer-events: none;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+html.reading-mode.reading-mode-leaving .reading-progress-track {
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+html.reading-mode.reading-mode-leaving #post-container {
+  transform-origin: top center;
+  opacity: 0.88;
+  transform: scale(0.988);
+  transition:
+    opacity 160ms ease,
+    transform 160ms cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* 阶段二（退出后）：外围容器从各自方向平滑滑回，子元素已由 reading-mode-settled 保持稳态不再闪烁 */
+html.reading-mode-returning-chrome #sidebar {
+  animation: reading-chrome-in-left 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html.reading-mode-returning-chrome #right-sidebar {
+  animation: reading-chrome-in-right 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html.reading-mode-returning-chrome #top-row,
+html.reading-mode-returning-chrome #banner-wrapper,
+html.reading-mode-returning-chrome #banner-credit {
+  animation: reading-chrome-in-top 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html.reading-mode-returning-chrome #toc-wrapper,
+html.reading-mode-returning-chrome .footer,
+html.reading-mode-returning-chrome [data-reading-hide],
+html.reading-mode-returning-chrome [data-reading-mode-toggle] {
+  animation: reading-chrome-in-up 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 隐藏顶部导航、Banner、水印信用、常驻目录、页脚与外围卡片 */
+html.reading-mode #top-row,
+html.reading-mode #banner-wrapper,
+html.reading-mode #banner-credit,
+html.reading-mode #toc-wrapper,
+html.reading-mode .footer,
+html.reading-mode [data-reading-hide] {
+  display: none;
+}
+
+body.reading-mode #sidebar,
+body.reading-mode #right-sidebar,
+body.reading-mode .right-sidebar-container {
+  display: none;
+}
+
+/* 收起返回首页与音乐悬浮按钮（保留目录按钮、回到顶部与后台音乐播放内核） */
+html.reading-mode .floating-control-item[data-control-key="home"],
+html.reading-mode .floating-control-item[data-control-key="music"] {
+  display: none;
+}
+
+/* 主内容区域上移，默认给右上角工具条留出不遮挡的顶部空间 */
+html.reading-mode #main-content-shell {
+  top: 4.25rem;
+  min-height: calc(100vh - 4.25rem);
+}
+
+/* 超宽屏标准宽度下左右留白充足（> 370px），可进一步贴近顶部 */
+@media (min-width: 1680px) {
+  html.reading-mode:not([data-reading-width="wide"]) #main-content-shell {
+    top: 2rem;
+    min-height: calc(100vh - 2rem);
+  }
+}
+
+/* 主网格坍缩为居中单栏（标准/宽屏切换平滑过渡 max-width） */
+html.reading-mode #main-grid {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: var(--reading-max-width);
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-bottom: 4rem;
+  transform: none;
+  transition: max-width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.reading-mode #swup-container {
+  grid-column: 1 / -1;
+}
+
+/* 正文卡片排版与可读性增强（不缩放整个 DOM，独立补偿 pageScaling 85%） */
+html.reading-mode #post-container {
+  padding: 2rem 2.25rem 2.25rem;
+  box-shadow: var(--shadow-lg);
+  transform-origin: top center;
+}
+
+html.reading-mode #post-container .markdown-content {
+  font-size: calc(1rem * var(--reading-font-scale));
+  line-height: 1.85;
+  transition:
+    font-size 180ms ease,
+    line-height 180ms ease;
+}
+
+html.reading-mode #post-container .markdown-content p {
+  line-height: 1.85;
+}
+
+/* 全屏壁纸模式下提高正文卡片底板对比度（配合 main.css 的 :not(.reading-mode)） */
+html.reading-mode body.wallpaper-transparent #post-container.card-base,
+body.reading-mode.wallpaper-transparent #post-container.card-base {
+  background: var(--card-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 卡片内部次要区块（分享、版权）保留但适度弱化，悬停恢复清晰 */
+html.reading-mode [data-reading-dim] {
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+}
+
+html.reading-mode [data-reading-dim]:hover,
+html.reading-mode [data-reading-dim]:focus-within {
+  opacity: 1;
+}
+
+/* 阅读模式下隐藏正文头部的「进入」按钮，改由顶部悬浮工具条控制 */
+html.reading-mode [data-reading-mode-toggle] {
+  display: none;
+}
+
+/* 顶部极细阅读进度条 */
+.reading-progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+html.reading-mode .reading-progress-track {
+  opacity: 1;
+  transition: opacity 280ms ease 90ms;
+}
+
+.reading-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--primary);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+/* 右上角极简半透明悬浮控制条 */
+.reading-toolbar {
+  position: fixed;
+  top: 0.9rem;
+  right: 1.25rem;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.25rem;
+  border-radius: 9999px;
+  background: var(--card-bg);
+  border: 1px solid var(--line-color);
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-0.5rem);
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease;
+}
+
+html.reading-mode .reading-toolbar {
+  opacity: 0.56;
+  pointer-events: auto;
+  transform: translateY(0);
+  transition:
+    opacity 280ms cubic-bezier(0.22, 1, 0.36, 1) 100ms,
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1) 100ms;
+}
+
+html.reading-mode .reading-toolbar:hover,
+html.reading-mode .reading-toolbar:focus-within {
+  opacity: 1;
+  transition-delay: 0ms;
+}
+
+.reading-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  height: 2rem;
+  min-width: 2rem;
+  padding: 0 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--content-meta);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.12s ease;
+}
+
+.reading-toolbar-btn:hover {
+  background: var(--btn-plain-bg-hover);
+  color: var(--primary);
+}
+
+.reading-toolbar-btn:active {
+  transform: scale(0.95);
+}
+
+.reading-toolbar-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.reading-toolbar-btn:disabled:hover {
+  background: transparent;
+  color: var(--content-meta);
+}
+
+.reading-toolbar-btn--exit {
+  color: var(--btn-content);
+  background: var(--btn-regular-bg);
+  padding: 0 0.7rem;
+}
+
+.reading-toolbar-btn--exit:hover {
+  background: var(--btn-regular-bg-hover);
+  color: var(--primary);
+}
+
+.reading-toolbar-divider {
+  width: 1px;
+  height: 1.1rem;
+  background: var(--line-divider);
+  margin: 0 0.125rem;
+}
+
+.reading-toolbar-scale {
+  min-width: 2.35rem;
+  text-align: center;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--content-meta);
+  user-select: none;
+}
+
+/* 移动端适配：保持右上角紧凑控制条，避开右下 FloatingControls */
+@media (max-width: 767px) {
+  html.reading-mode #main-content-shell {
+    top: 3.75rem;
+    min-height: calc(100vh - 3.75rem);
+  }
+
+  html.reading-mode #main-grid {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    padding-bottom: 5rem;
+  }
+
+  html.reading-mode #post-container {
+    padding: 1.25rem 1.15rem 1.75rem;
+  }
+
+  .reading-toolbar {
+    top: 0.65rem;
+    right: 0.65rem;
+  }
+
+  .reading-toolbar-width,
+  .reading-toolbar-divider--width {
+    display: none;
+  }
+}
+
+/* 减少动画偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .reading-toolbar,
+  .reading-progress-track,
+  html.reading-mode #main-grid,
+  html.reading-mode #post-container .markdown-content,
+  html.reading-mode [data-reading-dim],
+  html.reading-mode-entering-chrome #sidebar,
+  html.reading-mode-entering-chrome #right-sidebar,
+  html.reading-mode-entering-chrome #top-row,
+  html.reading-mode-entering-chrome #navbar,
+  html.reading-mode-entering-chrome #banner-wrapper,
+  html.reading-mode-entering-chrome #banner-credit,
+  html.reading-mode-entering-chrome #toc-wrapper,
+  html.reading-mode-entering-chrome .footer,
+  html.reading-mode-entering-chrome [data-reading-hide],
+  html.reading-mode-entering-chrome [data-reading-mode-toggle],
+  html.reading-mode-entering-chrome #post-container,
+  html.reading-mode.reading-mode-leaving #post-container,
+  html.reading-mode.reading-mode-leaving .reading-toolbar,
+  html.reading-mode.reading-mode-leaving .reading-progress-track,
+  html.reading-mode-settled #sidebar,
+  html.reading-mode-settled #sidebar .onload-animation,
+  html.reading-mode-settled #right-sidebar,
+  html.reading-mode-settled #right-sidebar .onload-animation,
+  html.reading-mode-settled #top-row,
+  html.reading-mode-settled #top-row .onload-animation,
+  html.reading-mode-settled #navbar,
+  html.reading-mode-settled #banner-wrapper,
+  html.reading-mode-settled #banner-wrapper .onload-animation,
+  html.reading-mode-settled #banner-wrapper .banner-title,
+  html.reading-mode-settled #banner-wrapper .banner-subtitle,
+  html.reading-mode-settled #banner-credit,
+  html.reading-mode-settled #toc-wrapper,
+  html.reading-mode-settled .footer,
+  html.reading-mode-settled [data-reading-hide],
+  html.reading-mode-settled [data-reading-hide] .onload-animation,
+  html.reading-mode-settled [data-reading-mode-toggle],
+  html.reading-mode-returning-chrome #sidebar,
+  html.reading-mode-returning-chrome #right-sidebar,
+  html.reading-mode-returning-chrome #top-row,
+  html.reading-mode-returning-chrome #banner-wrapper,
+  html.reading-mode-returning-chrome #banner-credit,
+  html.reading-mode-returning-chrome #toc-wrapper,
+  html.reading-mode-returning-chrome .footer,
+  html.reading-mode-returning-chrome [data-reading-hide],
+  html.reading-mode-returning-chrome [data-reading-mode-toggle] {
+    transition: none;
+    animation: none;
+  }
+}

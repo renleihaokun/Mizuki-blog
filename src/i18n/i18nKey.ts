@@ -355,6 +355,15 @@ enum I18nKey {
 	randomPosts = "randomPosts",
 	smartRecommend = "smartRecommend",
 	randomRecommend = "randomRecommend",
+
+	// 纯净阅读模式
+	readingModeEnter = "readingModeEnter",
+	readingModeExit = "readingModeExit",
+	readingModeToolbarLabel = "readingModeToolbarLabel",
+	readingModeDecreaseFont = "readingModeDecreaseFont",
+	readingModeIncreaseFont = "readingModeIncreaseFont",
+	readingModeWidthStandard = "readingModeWidthStandard",
+	readingModeWidthWide = "readingModeWidthWide",
 }
 
 export default I18nKey;

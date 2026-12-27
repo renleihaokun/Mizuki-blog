@@ -1,5 +1,6 @@
 ---
 import FloatingControls from "@components/control/FloatingControls.astro";
+import { ReadingModeToolbar } from "@components/features/posts";
 import { SidebarTOC } from "@components/features/toc";
 import Banner from "@components/layout/Banner.astro";
 import RightSideBar from "@components/layout/RightSideBar.astro";
@@ -140,6 +141,7 @@ const defaultPostListLayout = siteConfig.postListLayout?.defaultMode || "list";
 
 	<!-- Main content -->
 	<div
+		id="main-content-shell"
 		class={`absolute w-full z-30 pointer-events-none ${mobileNonHomeBannerClass ? "mobile-main-no-banner" : ""} ${siteConfig.wallpaperMode.defaultMode === "none" ? "no-banner-layout" : ""} ${transparentClass}`}
 		style={`top: ${finalMainPanelTop}`}
 	>
@@ -242,6 +244,8 @@ const defaultPostListLayout = siteConfig.postListLayout?.defaultMode || "list";
 			<FloatingControls headings={headings} />
 		</div>
 	</div>
+
+	<ReadingModeToolbar />
 
 	<style>
 		.right-sidebar-container {

@@ -378,4 +378,13 @@ export const en: Translation = {
 	[Key.randomPosts]: "Random Posts",
 	[Key.smartRecommend]: "Smart",
 	[Key.randomRecommend]: "Random",
+
+	// Reading Mode
+	[Key.readingModeEnter]: "Reading Mode",
+	[Key.readingModeExit]: "Exit",
+	[Key.readingModeToolbarLabel]: "Reading mode controls",
+	[Key.readingModeDecreaseFont]: "Decrease font size",
+	[Key.readingModeIncreaseFont]: "Increase font size",
+	[Key.readingModeWidthStandard]: "Standard width",
+	[Key.readingModeWidthWide]: "Wide width",
 };

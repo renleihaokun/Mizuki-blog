@@ -128,6 +128,9 @@ const {
 
 	// 根据壁纸模式动态设置 banner 和全屏壁纸的显示
 	function applyWallpaperMode() {
+		if (document.documentElement.classList.contains("reading-mode")) {
+			return;
+		}
 		const wallpaperMode =
 			localStorage.getItem("wallpaperMode") || defaultWallpaperMode;
 		const bannerWrapper = document.getElementById("banner-wrapper");
@@ -293,6 +296,11 @@ const {
 			// 在内容替换后立即应用布局，不等待其他脚本
 			// @ts-ignore
 			window.swup.hooks.on("content:replace", function () {
+				if (document.documentElement.classList.contains("reading-mode")) {
+					// @ts-ignore
+					delete window.__pendingLayoutMode;
+					return;
+				}
 				const mainGrid = document.getElementById("main-grid");
 				if (mainGrid) {
 					// @ts-ignore
@@ -380,6 +388,9 @@ const {
 
 		// 在Swup页面切换时也要重新应用布局模式
 		requestAnimationFrame(function () {
+			if (document.documentElement.classList.contains("reading-mode")) {
+				return;
+			}
 			const mainGrid = document.getElementById("main-grid");
 			if (mainGrid) {
 				const savedLayout = localStorage.getItem("postListLayout");

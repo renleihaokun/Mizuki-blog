@@ -365,4 +365,13 @@ export const zh_CN: Translation = {
 	[Key.randomPosts]: "随机文章",
 	[Key.smartRecommend]: "智能推荐",
 	[Key.randomRecommend]: "随机推荐",
+
+	// 纯净阅读模式
+	[Key.readingModeEnter]: "纯净阅读",
+	[Key.readingModeExit]: "退出阅读",
+	[Key.readingModeToolbarLabel]: "阅读模式控制栏",
+	[Key.readingModeDecreaseFont]: "减小字号",
+	[Key.readingModeIncreaseFont]: "增大字号",
+	[Key.readingModeWidthStandard]: "标准宽度",
+	[Key.readingModeWidthWide]: "宽屏模式",
 };

@@ -33,7 +33,7 @@
 /* ==========================================================================
    无 Banner 模式布局
    ========================================================================== */
-body.no-banner-mode .absolute.w-full.z-30 {
+body.no-banner-mode:not(.reading-mode) .absolute.w-full.z-30 {
   top: 5.5rem !important;
 }
 
@@ -69,7 +69,7 @@ body.wallpaper-transparent #toc-inner-wrapper:has(table-of-contents[data-loaded=
 
 /* 桌面端 Banner 模式下的主内容区域位置 */
 @media (min-width: 1280px) {
-  body.enable-banner .absolute.w-full.z-30 {
+  body.enable-banner:not(.reading-mode) .absolute.w-full.z-30 {
     top: 35vh !important;
   }
 }
@@ -128,7 +128,7 @@ body.wallpaper-transparent #toc-inner-wrapper:has(table-of-contents[data-loaded=
   }
 
   /* 主内容区域位置调整 */
-  body.enable-banner .absolute.w-full.z-30:not(.mobile-main-no-banner) {
+  body.enable-banner:not(.reading-mode) .absolute.w-full.z-30:not(.mobile-main-no-banner) {
     top: 70vh !important;
     min-height: calc(100vh - 70vh) !important;
   }
@@ -184,7 +184,7 @@ body.wallpaper-transparent #toc-inner-wrapper:has(table-of-contents[data-loaded=
   }
 
   /* 主内容区域位置调整 */
-  body.enable-banner .absolute.w-full.z-30:not(.mobile-main-no-banner) {
+  body.enable-banner:not(.reading-mode) .absolute.w-full.z-30:not(.mobile-main-no-banner) {
     top: 75vh !important;
     min-height: calc(100vh - 75vh) !important;
   }
@@ -239,7 +239,7 @@ body.wallpaper-transparent #toc-inner-wrapper:has(table-of-contents[data-loaded=
   }
 
   /* 主内容区域位置调整 */
-  body.enable-banner .absolute.w-full.z-30:not(.mobile-main-no-banner) {
+  body.enable-banner:not(.reading-mode) .absolute.w-full.z-30:not(.mobile-main-no-banner) {
     top: 70vh !important;
     min-height: calc(100vh - 70vh) !important;
   }
@@ -397,7 +397,7 @@ body.wallpaper-transparent #toc-inner-wrapper:has(table-of-contents[data-loaded=
     will-change: top;
   }
 
-  .absolute.w-full.z-30.mobile-main-no-banner {
+  body:not(.reading-mode) .absolute.w-full.z-30.mobile-main-no-banner {
     top: 5.5rem !important;
     min-height: calc(100vh - 5.5rem) !important;
     transition: top 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.2s !important;
@@ -461,7 +461,7 @@ body.wallpaper-transparent #toc-inner-wrapper:has(table-of-contents[data-loaded=
 /* ==========================================================================
    无 Banner 布局
    ========================================================================== */
-.no-banner-layout {
+body:not(.reading-mode) .no-banner-layout {
   top: 5.5rem !important;
   min-height: calc(100vh - 5.5rem) !important;
 }
@@ -480,7 +480,7 @@ body.wallpaper-transparent #toc-inner-wrapper:has(table-of-contents[data-loaded=
    平板设备 Grid 模式
    ========================================================================== */
 @media (min-width: 768px) and (max-width: 1279px) {
-  #main-grid[data-layout-mode="grid"] {
+  body:not(.reading-mode) #main-grid[data-layout-mode="grid"] {
     grid-template-columns: 1fr !important;
     grid-template-rows: auto auto auto !important;
   }
@@ -490,7 +490,7 @@ body.wallpaper-transparent #toc-inner-wrapper:has(table-of-contents[data-loaded=
     grid-row: 1 / 2;
   }
 
-  #main-grid[data-layout-mode="grid"] #sidebar {
+  body:not(.reading-mode) #main-grid[data-layout-mode="grid"] #sidebar {
     grid-column: 1 / 2 !important;
     grid-row: 2 / 3 !important;
     width: 100% !important;
@@ -544,7 +544,7 @@ body.wallpaper-transparent #toc-inner-wrapper:has(table-of-contents[data-loaded=
    桌面设备 Grid 模式
    ========================================================================== */
 @media (min-width: 1280px) {
-  #main-grid[data-layout-mode="grid"] {
+  body:not(.reading-mode) #main-grid[data-layout-mode="grid"] {
     grid-template-columns: 17.5rem 1fr !important;
   }
 
@@ -555,7 +555,7 @@ body.wallpaper-transparent #toc-inner-wrapper:has(table-of-contents[data-loaded=
 
 /* 确保大屏桌面设备 Grid 模式配置 */
 @media (min-width: 1280px) {
-  #main-grid[data-layout-mode="grid"] {
+  body:not(.reading-mode) #main-grid[data-layout-mode="grid"] {
     grid-template-columns: 17.5rem 1fr !important;
   }
 
@@ -568,7 +568,7 @@ body.wallpaper-transparent #toc-inner-wrapper:has(table-of-contents[data-loaded=
    移动端当 Banner 被禁用时的布局样式
    ========================================================================== */
 @media (max-width: 1279px) {
-  .absolute.w-full.z-30.no-banner-layout {
+  body:not(.reading-mode) .absolute.w-full.z-30.no-banner-layout {
     top: 5.5rem !important;
     min-height: calc(100vh - 5.5rem) !important;
     transition: none !important;
@@ -577,7 +577,7 @@ body.wallpaper-transparent #toc-inner-wrapper:has(table-of-contents[data-loaded=
 
 /* 小屏手机当 Banner 被禁用时的布局样式 */
 @media (max-width: 479px) {
-  .absolute.w-full.z-30.no-banner-layout {
+  body:not(.reading-mode) .absolute.w-full.z-30.no-banner-layout {
     top: 5.5rem !important;
     min-height: calc(100vh - 5.5rem) !important;
     transition: none !important;
@@ -586,7 +586,7 @@ body.wallpaper-transparent #toc-inner-wrapper:has(table-of-contents[data-loaded=
 
 /* 平板设备当 Banner 被禁用时的布局样式 */
 @media (min-width: 768px) and (max-width: 1279px) {
-  .absolute.w-full.z-30.no-banner-layout {
+  body:not(.reading-mode) .absolute.w-full.z-30.no-banner-layout {
     top: 5.5rem !important;
     min-height: calc(100vh - 5.5rem) !important;
     transition: none !important;
@@ -603,7 +603,7 @@ body.wallpaper-transparent #toc-inner-wrapper:has(table-of-contents[data-loaded=
   }
 
   /* 主内容区域位置调整 */
-  .absolute.w-full.z-30:not(.mobile-main-no-banner) {
+  body:not(.reading-mode) .absolute.w-full.z-30:not(.mobile-main-no-banner) {
     top: 60vh !important;
     min-height: calc(100vh - 60vh) !important;
   }

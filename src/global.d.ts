@@ -89,6 +89,25 @@ declare global {
 		__mizukiRightSidebarResizeHandler?: () => void;
 		__mizukiRightSidebarSwupHooked?: boolean;
 		__mizukiRightSidebarManagerInitialized?: boolean;
+
+		// Layout & reading mode controllers
+		rightSidebarLayout?: {
+			initPageLayout: (pageType?: string) => void;
+			hideRightSidebar: () => void;
+			showRightSidebar: () => void;
+			syncRightSidebar?: () => void;
+		};
+		readingMode?: {
+			enter: () => void;
+			exit: (options?: {
+				restoreScroll?: boolean;
+				immediate?: boolean;
+			}) => void;
+			toggle: () => void;
+			isActive: () => boolean;
+			adjustFontScale: (delta: number) => void;
+			toggleWidth: () => void;
+		};
 	}
 
 	interface Fancybox {

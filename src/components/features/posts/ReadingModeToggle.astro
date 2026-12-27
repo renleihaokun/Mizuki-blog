@@ -1,0 +1,30 @@
+---
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import { Icon } from "astro-icon/components";
+
+interface Props {
+	class?: string;
+}
+
+const { class: className } = Astro.props;
+const label = i18n(I18nKey.readingModeEnter);
+---
+
+<button
+	type="button"
+	data-reading-mode-toggle
+	aria-pressed="false"
+	aria-label={label}
+	title={label}
+	class:list={[
+		"inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium shrink-0",
+		"bg-[var(--btn-regular-bg)] text-[var(--btn-content)]",
+		"hover:bg-[var(--btn-regular-bg-hover)] hover:text-[var(--primary)]",
+		"active:scale-95 transition cursor-pointer",
+		className,
+	]}
+>
+	<Icon name="material-symbols:menu-book-outline-rounded" class="text-sm" />
+	<span>{label}</span>
+</button>

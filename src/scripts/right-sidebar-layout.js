@@ -66,9 +66,27 @@ function initPageLayout(pageType) {
 }
 
 /**
+ * 同步右侧边栏与当前 postListLayout 偏好一致
+ */
+function syncRightSidebar() {
+	if (document.documentElement.classList.contains("reading-mode")) {
+		return;
+	}
+	const currentLayout = localStorage.getItem("postListLayout") || "list";
+	if (currentLayout === "grid") {
+		hideRightSidebar();
+	} else {
+		showRightSidebar();
+	}
+}
+
+/**
  * 隐藏右侧边栏
  */
 function hideRightSidebar() {
+	if (document.documentElement.classList.contains("reading-mode")) {
+		return;
+	}
 	const rightSidebar = document.querySelector(".right-sidebar-container");
 	if (rightSidebar) {
 		// 添加隐藏类
@@ -90,6 +108,9 @@ function hideRightSidebar() {
  * 显示右侧边栏
  */
 function showRightSidebar() {
+	if (document.documentElement.classList.contains("reading-mode")) {
+		return;
+	}
 	const rightSidebar = document.querySelector(".right-sidebar-container");
 	if (rightSidebar) {
 		// 移除隐藏类
@@ -126,6 +147,7 @@ if (typeof module !== "undefined" && module.exports) {
 		initPageLayout,
 		hideRightSidebar,
 		showRightSidebar,
+		syncRightSidebar,
 	};
 }
 
@@ -135,5 +157,6 @@ if (typeof window !== "undefined") {
 		initPageLayout,
 		hideRightSidebar,
 		showRightSidebar,
+		syncRightSidebar,
 	};
 }

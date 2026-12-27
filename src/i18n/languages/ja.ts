@@ -381,4 +381,13 @@ export const ja: Translation = {
 	[Key.randomPosts]: "ランダムな投稿",
 	[Key.smartRecommend]: "スマート",
 	[Key.randomRecommend]: "ランダム",
+
+	// 集中閲覧モード
+	[Key.readingModeEnter]: "閲覧モード",
+	[Key.readingModeExit]: "終了",
+	[Key.readingModeToolbarLabel]: "閲覧モード操作バー",
+	[Key.readingModeDecreaseFont]: "文字を小さく",
+	[Key.readingModeIncreaseFont]: "文字を大きく",
+	[Key.readingModeWidthStandard]: "標準幅",
+	[Key.readingModeWidthWide]: "ワイド幅",
 };

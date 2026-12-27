@@ -1,0 +1,85 @@
+---
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import { Icon } from "astro-icon/components";
+
+const toolbarLabel = i18n(I18nKey.readingModeToolbarLabel);
+const decLabel = i18n(I18nKey.readingModeDecreaseFont);
+const incLabel = i18n(I18nKey.readingModeIncreaseFont);
+const standardLabel = i18n(I18nKey.readingModeWidthStandard);
+const wideLabel = i18n(I18nKey.readingModeWidthWide);
+const exitLabel = i18n(I18nKey.readingModeExit);
+---
+
+<div class="reading-progress-track" aria-hidden="true">
+	<div id="reading-progress-fill" class="reading-progress-fill"></div>
+</div>
+
+<div
+	id="reading-toolbar"
+	class="reading-toolbar"
+	role="toolbar"
+	aria-label={toolbarLabel}
+	aria-hidden="true"
+>
+	<button
+		type="button"
+		class="reading-toolbar-btn"
+		data-reading-action="font-dec"
+		aria-label={decLabel}
+		title={decLabel}
+	>
+		A-
+	</button>
+	<span
+		id="reading-scale-label"
+		class="reading-toolbar-scale"
+		aria-live="polite">108%</span
+	>
+	<button
+		type="button"
+		class="reading-toolbar-btn"
+		data-reading-action="font-inc"
+		aria-label={incLabel}
+		title={incLabel}
+	>
+		A+
+	</button>
+
+	<span
+		class="reading-toolbar-divider reading-toolbar-divider--width"
+		aria-hidden="true"></span>
+
+	<button
+		type="button"
+		class="reading-toolbar-btn reading-toolbar-width"
+		data-reading-action="width-toggle"
+		data-label-standard={standardLabel}
+		data-label-wide={wideLabel}
+		aria-pressed="false"
+		aria-label={wideLabel}
+		title={wideLabel}
+	>
+		<Icon name="material-symbols:width-wide-outline-rounded" class="text-base" />
+		<span data-reading-width-label>{standardLabel}</span>
+	</button>
+
+	<span class="reading-toolbar-divider" aria-hidden="true"></span>
+
+	<button
+		type="button"
+		class="reading-toolbar-btn reading-toolbar-btn--exit"
+		data-reading-action="exit"
+		aria-label={`${exitLabel} (Esc)`}
+		title={`${exitLabel} (Esc)`}
+	>
+		<Icon name="material-symbols:close-rounded" class="text-base" />
+		<span>{exitLabel}</span>
+	</button>
+</div>
+
+<script>
+	import { initReadingMode } from "../../../scripts/reading-mode";
+
+	initReadingMode();
+</script>

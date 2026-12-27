@@ -366,4 +366,13 @@ export const zh_TW: Translation = {
 	[Key.randomPosts]: "隨機文章",
 	[Key.smartRecommend]: "智能推薦",
 	[Key.randomRecommend]: "隨機推薦",
+
+	// 純淨閱讀模式
+	[Key.readingModeEnter]: "純淨閱讀",
+	[Key.readingModeExit]: "退出閱讀",
+	[Key.readingModeToolbarLabel]: "閱讀模式控制列",
+	[Key.readingModeDecreaseFont]: "減小字型",
+	[Key.readingModeIncreaseFont]: "增大字型",
+	[Key.readingModeWidthStandard]: "標準寬度",
+	[Key.readingModeWidthWide]: "寬螢幕模式",
 };
