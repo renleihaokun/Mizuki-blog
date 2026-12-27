@@ -30,6 +30,12 @@ const { album } = Astro.props;
 if (!album) {
 	return Astro.redirect("/");
 }
+
+const INITIAL_PHOTO_COUNT = 24;
+const EAGER_PHOTO_COUNT = 6;
+const hasOverflow = album.photos.length > INITIAL_PHOTO_COUNT;
+const visiblePhotos = album.photos.slice(0, INITIAL_PHOTO_COUNT);
+const overflowPhotos = album.photos.slice(INITIAL_PHOTO_COUNT);
 ---
 
 <MainGridLayout
@@ -45,17 +51,31 @@ if (!album) {
 		});
 	</script>
 
+	<noscript>
+		<style>
+			.album-media-img {
+				opacity: 1;
+			}
+		</style>
+	</noscript>
+
 	<!-- Cover Banner -->
 	<div class="w-full rounded-(--radius-large) overflow-hidden relative">
 		{
 			album.cover ? (
-				<div class="relative w-full aspect-[3/1] min-h-[200px] max-h-[360px]">
+				<div
+					class="album-media-shell relative w-full aspect-[3/1] min-h-[200px] max-h-[360px]"
+					data-img-state="loading"
+				>
 					<img
 						src={album.cover}
 						alt={album.title}
-						class="w-full h-full object-cover"
+						loading="eager"
+						decoding="async"
+						fetchpriority="high"
+						class="album-media-img w-full h-full object-cover"
 					/>
-					<div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
+					<div class="album-card-overlay absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
 
 					{/* Back button */}
 					<a
@@ -165,15 +185,73 @@ if (!album) {
 		<div class="card-base z-10 px-6 py-6 relative w-full">
 			{
 				album.photos.length > 0 ? (
-					<div class="gallery-masonry">
-						{album.photos.map((photo: Photo) => (
-							<PhotoCard
-								src={photo.src}
-								alt={photo.alt || photo.title || ""}
-								albumId={album.id}
-							/>
-						))}
-					</div>
+					<>
+						<div class="gallery-masonry">
+							{visiblePhotos.map(
+								(photo: Photo, index: number) => (
+									<PhotoCard
+										src={photo.src}
+										alt={photo.alt || photo.title || ""}
+										albumId={album.id}
+										index={index}
+										eager={index < EAGER_PHOTO_COUNT}
+										priority={
+											index < 2 ? "high" : undefined
+										}
+										useManifestLightbox={hasOverflow}
+									/>
+								),
+							)}
+						</div>
+
+						{hasOverflow && (
+							<>
+								<template id="album-lazy-store">
+									{overflowPhotos.map(
+										(photo: Photo, index: number) => (
+											<PhotoCard
+												src={photo.src}
+												alt={
+													photo.alt ||
+													photo.title ||
+													""
+												}
+												albumId={album.id}
+												index={
+													INITIAL_PHOTO_COUNT + index
+												}
+												eager={false}
+												useManifestLightbox={true}
+											/>
+										),
+									)}
+								</template>
+
+								<div
+									id="album-load-sentinel"
+									class="mt-6 flex flex-col items-center justify-center gap-3 py-4 text-sm text-black/50 dark:text-white/50"
+								>
+									<div
+										class="album-load-spinner w-6 h-6"
+										aria-hidden="true"
+									/>
+									<div class="flex items-center gap-3">
+										<span id="album-loaded-count">
+											{visiblePhotos.length} /{" "}
+											{album.photos.length}
+										</span>
+										<button
+											id="album-load-more"
+											type="button"
+											class="btn-regular px-3 py-1 rounded-lg text-xs font-medium cursor-pointer"
+										>
+											加载更多
+										</button>
+									</div>
+								</div>
+							</>
+						)}
+					</>
 				) : (
 					<div class="flex flex-col items-center justify-center py-16 text-neutral-400 dark:text-neutral-500">
 						<Icon

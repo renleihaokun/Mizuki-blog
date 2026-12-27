@@ -5,6 +5,7 @@
 
 import { pathsEqual, url } from "../../utils/url-utils";
 import { applyThemeToDocument, getStoredTheme } from "../../utils/setting-utils";
+import { cleanupAlbumPage, initAlbumPage } from "../album-loader";
 import type { FancyboxHandler } from "../handlers/fancybox-handler";
 import type { ScrollHandler } from "../handlers/scroll-handler";
 import {
@@ -101,6 +102,7 @@ export class SwupHooksManager {
 
 			// 初始化新页面的图片、公式、滚动条和 TOC
 			this.handlers.initFancybox?.();
+			initAlbumPage();
 			this.handlers.checkKatex?.();
 			this.handlers.initCustomScrollbar?.();
 
@@ -118,8 +120,9 @@ export class SwupHooksManager {
 	 */
 	private registerVisitStartHook(): void {
 		window.swup!.hooks.on("visit:start", (visit: any) => {
-			// 清理上一页的 Fancybox
+			// 清理上一页的 Fancybox 与相册观察器
 			this.handlers.cleanupFancybox?.();
+			cleanupAlbumPage();
 
 			// 处理页面状态
 			const isHomePage = pathsEqual(visit.to.url, url("/"));

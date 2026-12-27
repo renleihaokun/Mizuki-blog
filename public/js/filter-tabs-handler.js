@@ -66,4 +66,5 @@
 	}
 
 	document.addEventListener("astro:page-load", onInit);
+	document.addEventListener("swup:page:view", onInit);
 })();

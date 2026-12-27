@@ -1,8 +1,94 @@
 /* 相册模块样式 */
 
-/* 相册卡片动画 */
+/* 列表页相册卡片入场与交互 */
 .album-card {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  opacity: 0;
+  animation: album-card-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--album-stagger, 0ms);
+  transition:
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.album-card.is-settled {
+  animation: none;
+  opacity: 1;
+}
+
+.album-card.filtered-out {
+  display: none;
+}
+
+.album-card-overlay {
+  opacity: 0.55;
+  transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.album-media-shell[data-img-state="loaded"] .album-card-overlay,
+.album-media-shell[data-img-state="instant"] .album-card-overlay {
+  opacity: 1;
+}
+
+/* 共享图片占位与平滑显现 */
+.album-media-shell {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--btn-regular-bg);
+}
+
+.album-media-shell[data-img-state="loading"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    var(--btn-regular-bg) 25%,
+    color-mix(in oklch, var(--card-bg) 70%, var(--btn-regular-bg) 30%) 50%,
+    var(--btn-regular-bg) 75%
+  );
+  background-size: 200% 100%;
+  animation: album-shimmer 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.album-media-img {
+  opacity: 0;
+  transition:
+    opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.album-media-shell[data-img-state="loaded"] .album-media-img {
+  opacity: 1;
+}
+
+.album-media-shell[data-img-state="instant"] .album-media-img {
+  opacity: 1;
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.album-media-shell[data-img-state="error"]::before {
+  animation: none;
+  opacity: 0;
+}
+
+.album-media-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 2.5rem;
+  height: 2.5rem;
+  background-color: var(--meta-divider);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 5v6.59l-3-3.01-4 4.01-4-4-4 4-3-3.01V5c0-1.1.9-2 2-2h14c1.1 0 2 .9 2 2zm-3 6.42l3 3.01V19c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2v-6.58l3 2.99 4-4 4 4 4-3.99z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 5v6.59l-3-3.01-4 4.01-4-4-4 4-3-3.01V5c0-1.1.9-2 2-2h14c1.1 0 2 .9 2 2zm-3 6.42l3 3.01V19c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2v-6.58l3 2.99 4-4 4 4 4-3.99z'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.album-media-shell[data-img-state="error"]::after {
+  opacity: 0.7;
 }
 
 /* 瀑布流布局 */
@@ -15,19 +101,54 @@
   break-inside: avoid;
 }
 
-/* 照片网格加载动画 */
-.photo-gallery {
-  animation: fadeInUp 0.6s ease-out;
+/* 加载中预留稳定占位比例，避免 0 高度骤然撑开 */
+.gallery-photo-card .album-media-shell[data-img-state="loading"],
+.gallery-photo-card .album-media-shell[data-img-state="error"] {
+  aspect-ratio: 4 / 3;
 }
 
-/* 图片懒加载占位符 - 使用主题色变量 */
-.photo-image[loading="lazy"] {
-  background: linear-gradient(90deg, var(--btn-regular-bg) 25%, var(--card-bg) 50%, var(--btn-regular-bg) 75%);
-  background-size: 200% 100%;
-  animation: loading 1.5s infinite;
+.gallery-photo-card .album-media-shell[data-img-state="loading"] .album-media-img,
+.gallery-photo-card .album-media-shell[data-img-state="error"] .album-media-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-@keyframes loading {
+.gallery-photo-card .album-media-shell[data-img-state="loaded"],
+.gallery-photo-card .album-media-shell[data-img-state="instant"] {
+  aspect-ratio: auto;
+}
+
+.gallery-photo-card .album-media-shell[data-img-state="loaded"] .album-media-img,
+.gallery-photo-card .album-media-shell[data-img-state="instant"] .album-media-img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 大相册分批加载指示器 */
+.album-load-spinner {
+  border: 3px solid color-mix(in oklch, var(--primary) 22%, transparent);
+  border-top-color: var(--primary);
+  border-radius: 9999px;
+  animation: album-spin 0.85s linear infinite;
+}
+
+@keyframes album-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes album-shimmer {
   0% {
     background-position: 200% 0;
   }
@@ -36,14 +157,12 @@
   }
 }
 
-@keyframes fadeInUp {
+@keyframes album-spin {
   from {
-    opacity: 0;
-    transform: translateY(30px);
+    transform: rotate(0deg);
   }
   to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: rotate(360deg);
   }
 }
 
@@ -57,5 +176,29 @@
 @media (max-width: 480px) {
   .gallery-masonry {
     column-width: 140px;
+  }
+}
+
+/* 尊重用户减少动画偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .album-card {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .album-media-shell[data-img-state="loading"]::before,
+  .album-load-spinner {
+    animation: none;
+  }
+
+  .album-media-img,
+  .album-card-overlay,
+  .album-media-shell::after {
+    transition: none;
+  }
+
+  .album-media-img {
+    opacity: 1;
   }
 }

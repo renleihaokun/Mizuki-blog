@@ -5,6 +5,7 @@
 
 import { widgetConfigs } from "../config";
 import { initLinkPreloading } from "../utils/navigation-utils";
+import { initAlbumPage } from "./album-loader";
 import { SWUP_SELECTORS } from "./core/swup-config";
 import { SwupHooksManager } from "./core/swup-hooks";
 import { setupSakuraOnDOMReady } from "./effects/sakura-effect";
@@ -125,6 +126,7 @@ export class SwupManager {
 		// 如果 Swup 已经就绪，直接设置钩子
 		if (window?.swup?.hooks) {
 			initFancybox();
+			initAlbumPage();
 			checkKatex();
 			this.hooksManager.registerHooks();
 		} else {
@@ -138,10 +140,12 @@ export class SwupManager {
 			// 监听 DOM 加载（确保首屏也能加载优化组件）
 			if (document.readyState === "loading") {
 				document.addEventListener("DOMContentLoaded", async () => {
+					initAlbumPage();
 					await initFancybox();
 					checkKatex();
 				});
 			} else {
+				initAlbumPage();
 				initFancybox();
 				checkKatex();
 			}

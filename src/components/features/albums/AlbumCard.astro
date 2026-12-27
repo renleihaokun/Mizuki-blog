@@ -5,24 +5,32 @@ import I18nKey from "../../../i18n/i18nKey";
 import { i18n } from "../../../i18n/translation";
 import type { AlbumCardProps } from "./types";
 
-const { album } = Astro.props as AlbumCardProps;
+const { album, index = 0 } = Astro.props as AlbumCardProps;
+const isEager = index < 6;
+const fetchPriority = index < 2 ? "high" : undefined;
+const staggerDelayMs = Math.min(index, 11) * 30;
 ---
 
 <a
 	href={`/albums/${album.id}/`}
 	data-tags={album.tags?.join(",") || ""}
-	class="album-card group relative block overflow-hidden rounded-xl transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
+	style={`--album-stagger: ${staggerDelayMs}ms;`}
+	class="album-card group relative block overflow-hidden rounded-xl hover:shadow-xl hover:-translate-y-1"
 >
 	<!-- Cover Image -->
-	<div class="aspect-4/3 relative overflow-hidden">
+	<div
+		class="aspect-4/3 album-media-shell relative overflow-hidden"
+		data-img-state={album.cover ? "loading" : "error"}
+	>
 		{
 			album.cover ? (
 				<img
 					src={album.cover}
 					alt={album.title}
-					class="w-full h-full object-cover pointer-events-none transition-transform duration-500 group-hover:scale-105"
-					loading="lazy"
+					class="album-media-img w-full h-full object-cover pointer-events-none group-hover:scale-105"
+					loading={isEager ? "eager" : "lazy"}
 					decoding="async"
+					fetchpriority={fetchPriority}
 				/>
 			) : (
 				<div class="w-full h-full bg-[var(--btn-regular-bg)] flex items-center justify-center">
@@ -44,7 +52,7 @@ const { album } = Astro.props as AlbumCardProps;
 
 		<!-- Gradient overlay + info -->
 		<div
-			class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"
+			class="album-card-overlay absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"
 		>
 		</div>
 		<div class="absolute bottom-0 left-0 right-0 p-4">
@@ -105,69 +113,3 @@ const { album } = Astro.props as AlbumCardProps;
 		</div>
 	</div>
 </a>
-
-<style>
-	.album-card {
-		animation: fadeInUp 0.5s ease-out forwards;
-		opacity: 0;
-	}
-
-	.album-card.filtered-out {
-		display: none;
-	}
-
-	@keyframes fadeInUp {
-		from {
-			opacity: 0;
-			transform: translateY(20px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-
-	.album-card:nth-child(1) {
-		animation-delay: 0.03s;
-	}
-	.album-card:nth-child(2) {
-		animation-delay: 0.06s;
-	}
-	.album-card:nth-child(3) {
-		animation-delay: 0.09s;
-	}
-	.album-card:nth-child(4) {
-		animation-delay: 0.12s;
-	}
-	.album-card:nth-child(5) {
-		animation-delay: 0.15s;
-	}
-	.album-card:nth-child(6) {
-		animation-delay: 0.18s;
-	}
-	.album-card:nth-child(7) {
-		animation-delay: 0.21s;
-	}
-	.album-card:nth-child(8) {
-		animation-delay: 0.24s;
-	}
-	.album-card:nth-child(9) {
-		animation-delay: 0.27s;
-	}
-	.album-card:nth-child(10) {
-		animation-delay: 0.3s;
-	}
-	.album-card:nth-child(11) {
-		animation-delay: 0.33s;
-	}
-	.album-card:nth-child(12) {
-		animation-delay: 0.36s;
-	}
-
-	.line-clamp-1 {
-		display: -webkit-box;
-		-webkit-line-clamp: 1;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
-	}
-</style>

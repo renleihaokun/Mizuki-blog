@@ -1,22 +1,53 @@
 ---
 import type { PhotoCardProps } from "./types";
 
-const { src, alt = "", albumId } = Astro.props as PhotoCardProps;
+const {
+	src,
+	alt = "",
+	albumId,
+	index = 0,
+	eager = false,
+	priority,
+	useManifestLightbox = false,
+} = Astro.props as PhotoCardProps;
 ---
 
 <div class="gallery-photo-card break-inside-avoid mb-3">
-	<div
-		data-fancybox={`gallery-${albumId}`}
-		data-src={src}
-		data-type="image"
-		class="block rounded-xl overflow-hidden group cursor-pointer"
-	>
-		<img
-			src={src}
-			alt={alt}
-			loading="lazy"
-			decoding="async"
-			class="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-105"
-		/>
-	</div>
+	{
+		useManifestLightbox ? (
+			<a
+				href={src}
+				data-album-photo-index={index}
+				aria-label={alt || `Photo ${index + 1}`}
+				class="album-media-shell block rounded-xl overflow-hidden group cursor-pointer"
+				data-img-state="loading"
+			>
+				<img
+					src={src}
+					alt={alt}
+					loading={eager ? "eager" : "lazy"}
+					decoding="async"
+					fetchpriority={priority}
+					class="album-media-img w-full h-auto object-cover group-hover:scale-105"
+				/>
+			</a>
+		) : (
+			<div
+				data-fancybox={`gallery-${albumId}`}
+				data-src={src}
+				data-type="image"
+				class="album-media-shell block rounded-xl overflow-hidden group cursor-pointer"
+				data-img-state="loading"
+			>
+				<img
+					src={src}
+					alt={alt}
+					loading={eager ? "eager" : "lazy"}
+					decoding="async"
+					fetchpriority={priority}
+					class="album-media-img w-full h-auto object-cover group-hover:scale-105"
+				/>
+			</div>
+		)
+	}
 </div>

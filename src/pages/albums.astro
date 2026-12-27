@@ -49,6 +49,18 @@ const subtitle = i18n(I18nKey.albumsSubtitle);
 
 	<script is:inline src="/js/filter-tabs-handler.js"></script>
 
+	<noscript>
+		<style>
+			.album-card {
+				opacity: 1;
+				animation: none;
+			}
+			.album-media-img {
+				opacity: 1;
+			}
+		</style>
+	</noscript>
+
 	<div
 		class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32"
 	>
@@ -64,7 +76,11 @@ const subtitle = i18n(I18nKey.albumsSubtitle);
 			}
 
 			<div id="albums-grid" class="grid gap-6 items-start">
-				{albumsData.map((album) => <AlbumCard album={album} />)}
+				{
+					albumsData.map((album, index) => (
+						<AlbumCard album={album} index={index} />
+					))
+				}
 			</div>
 
 			<div id="no-results" class="hidden text-center py-16">
