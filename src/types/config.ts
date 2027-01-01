@@ -554,11 +554,6 @@ export type LineConfig = {
 	icon: string;
 	isLocal: boolean;
 	size: number;
-	/**
-	 * 该线路只有 IPv6（AAAA）记录，没有 IPv4（A）记录。
-	 * 用于在纯 IPv4 网络下把它显示成「需 IPv6」而不是红色的 ERR。
-	 */
-	ipv6Only?: boolean;
 };
 
 export type LineSwitchConfig = LineConfig[];
