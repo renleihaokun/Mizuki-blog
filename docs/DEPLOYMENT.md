@@ -9,7 +9,7 @@
 | `blog.haokun.me` | 腾讯云 EdgeOne | 主站 |
 | `esa.blog.haokun.me` | 阿里云 ESA | 国内备用 |
 | `cf.blog.haokun.me` | Cloudflare | 全球镜像 |
-| `6.blog.haokun.me` | 自部署 | 纯 IPv6 线路（仅 AAAA） |
+| `6.blog.haokun.me` | Cloudflare | 纯 IPv6 线路（仅 AAAA） |
 | `vercel.blog.haokun.me` | Vercel | 备份与构建源 |
 | `netlify.blog.haokun.me` | Netlify | 备份 |
 | `render.blog.haokun.me` | Render | 备份 |
@@ -83,43 +83,12 @@ SYNC_CONTENT_ALLOW_STALE=0
 - Output directory：`dist`
 - 固定 Node 22.23.4 与 pnpm 10.22.0。
 - 若使用内容同步，配置 `ENABLE_CONTENT_SYNC`、`CONTENT_REPO_URL` 和仓库认证。
+- `cf.blog.haokun.me` 与 `6.blog.haokun.me` 绑定在同一个 Pages 项目上，由 Pages Git 集成自动构建部署。
+- `6.blog.haokun.me` 在 DNS 中对中国大陆和境外线路返回纯 AAAA 的优选 CNAME（如 `ipv6.icanhazip.com`），默认线路保留指向 `*.pages.dev` 供 Cloudflare 验证与续签证书。
 
 ### GitHub Pages
 
-当前仓库没有 GitHub Pages 部署工作流，也不使用 `pages` 分支。GitHub Actions 负责检查、构建校验和 `oci2` 自动部署；Vercel 仍是现有托管平台构建源之一。
-
-### oci2 自动部署
-
-`master` 推送或手动触发 `Build and Check` 工作流时，GitHub Actions 会先执行检查、部署助手测试、ESLint、字体压缩测试、构建、产物校验、文档和样式检查。Node 22 任务把 `dist/` 打成 `mizuki-dist.tar.gz`；全部门禁通过后，`deploy-oci2` 任务才把压缩包和 SHA-256 推送到 `oci2`。
-
-- `oci2` 不安装 Node、不执行构建，只运行 root 所有的发布助手。
-- 工作流使用 `oci2-production` GitHub Environment，部署分支限制为 `master`，PR 和 fork 无法读取部署密钥。
-- 发布协议固定为 `deploy <40位 commit SHA> <64位 SHA-256>`，压缩包通过 SSH 标准输入传入。
-- 专用用户 `mizuki-deploy` 只有强制命令权限，不能打开 shell、PTY、端口转发或代理转发；sudo 仅允许调用 `/usr/local/sbin/mizuki-release install *`。
-- 站点目录为 `/var/www/mizuki/releases/<版本>`，nginx 根目录指向 `/var/www/mizuki/current`；发布助手通过原子替换 `current` 切换版本，保留最近 5 个版本。
-- 归档上限 512 MiB，解压上限 2 GiB；拒绝路径穿越、符号链接、设备文件和缺失入口文件。切换后执行 `nginx -t`、本机 IPv6 HTTPS 与 HTTP 301 冒烟检查，失败自动切回 `previous`。
-- 发布日志写入 `/var/log/mizuki-deploy.log`，并由 logrotate 轮转。
-
-一次性初始化脚本位于 `deploy/oci2/bootstrap_oci2.py`。管理员用现有 `ubuntu` SSH 登录后，以 root 身份安装发布助手、迁移当前站点并写入 GitHub Actions 公钥。发布助手测试可通过 `pnpm test:deploy` 运行。
-
-GitHub Environment `oci2-production` 需要以下配置：
-
-| 类型 | 名称 | 用途 |
-| --- | --- | --- |
-| Variable | `OCI2_DEPLOY_HOST` | 目标主机名 |
-| Variable | `OCI2_DEPLOY_PORT` | SSH 端口 |
-| Variable | `OCI2_DEPLOY_USER` | `mizuki-deploy` |
-| Secret | `OCI2_DEPLOY_SSH_KEY` | GitHub Actions 专用私钥 |
-| Secret | `OCI2_DEPLOY_KNOWN_HOSTS` | 固定后的目标主机公钥 |
-
-手动回滚和状态查询：
-
-```bash
-sudo mizuki-release status
-sudo mizuki-release rollback
-```
-
-密钥轮换时重新生成一对 Ed25519 密钥，用新公钥重新运行 `bootstrap_oci2.py`，再替换 `OCI2_DEPLOY_SSH_KEY` 和 `OCI2_DEPLOY_KNOWN_HOSTS`。旧公钥会在 bootstrap 写入新 `authorized_keys` 时失效；GitHub 部署密钥不能更新发布助手，发布助手的变更必须由管理员重新运行 bootstrap。
+当前仓库没有 GitHub Pages 部署工作流，也不使用 `pages` 分支。GitHub Actions 只做检查和构建校验；Vercel 与 Cloudflare Pages 从 Git 仓库各自构建。
 
 ## 镜像仓库
 

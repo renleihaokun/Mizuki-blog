@@ -663,13 +663,16 @@ export const lineSwitchConfig: LineSwitchConfig = [
 		size: 27,
 	},
 	{
-		nameEn: "IPv6", // 线路名称（英文）
+		nameEn: "Cloudflare", // 线路名称（英文）
 		nameZh: "IPv6", // 线路名称（中文）
 		url: "https://6.blog.haokun.me",
-		id: "ipv6",
-		icon: "/assets/line-switch/icons/oracle.svg",
-		isLocal: true,
+		id: "cf-ipv6",
+		icon: "logos:cloudflare-icon",
+		isLocal: false,
 		size: 27,
+		// 该线路对中国大陆和境外返回纯 AAAA 记录（默认线路指向 pages.dev 供证书校验）。
+		// 纯 IPv4 网络的访客无法访问，界面应显示「需 IPv6」而不是 ERR。
+		ipv6Only: true,
 	},
 	{
 		nameEn: "EdgeOne",

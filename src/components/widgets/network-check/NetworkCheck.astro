@@ -246,13 +246,14 @@ const { class: className, style } = Astro.props;
 		}
 
 		/**
-		 * 仅 Cloudflare 线路（cf / blog.4848488.xyz）展示节点与 RTT。
-		 * 其它线路（eo / esa / 6 / vercel / netlify / render）统一隐藏这两块。
+		 * Cloudflare 线路（cf / 6 / blog.4848488.xyz）展示节点与 RTT。
+		 * 其它线路（eo / esa / vercel / netlify / render）统一隐藏这两块。
 		 */
 		private hostProvidesNodeAndRtt() {
 			const allowedHosts = [
 				"cf.blog.haokun.me",
 				"blog.4848488.xyz",
+				"6.blog.haokun.me",
 			];
 			return allowedHosts.includes(window.location.hostname);
 		}

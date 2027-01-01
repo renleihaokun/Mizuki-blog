@@ -69,7 +69,3 @@ src/data/bilibili-data.json
 
 # workbuddy 记忆目录
 .workbuddy/
-
-# Python deployment helper caches
-__pycache__/
-*.py[cod]
