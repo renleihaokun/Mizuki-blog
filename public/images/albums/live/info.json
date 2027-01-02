@@ -1,0 +1,19 @@
+{
+	"mode": "external",
+	"title": "Live !",
+	"description": "音响师可以开了",
+	"cover": "https://imgbed.haokun.me/file/album/1798898310859_IMG20260926195742-已增强-NR.webp",
+	"location": "",
+	"tags": [],
+	"layout": "masonry",
+	"columns": 3,
+	"date": "2026-09-26",
+	"photos": [
+		{
+			"src": "https://imgbed.haokun.me/file/album/1798898308679_IMG20261003192641.webp"
+		},
+		{
+			"src": "https://imgbed.haokun.me/file/album/1798898310859_IMG20260926195742-已增强-NR.webp"
+		}
+	]
+}
