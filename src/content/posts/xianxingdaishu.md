@@ -37,7 +37,11 @@ permalink: "xianxingdaishu"
 * 矩阵相乘有结合律和分配律
 * 伴随矩阵别忘了要转置
 * $(A|E)$求逆矩阵只能行变换
-* 满秩矩阵行列式不为0
+* 方阵中：线性无关=满秩=矩阵行列式不为0
+* 求某个矩阵对应某特征值的特征向量其实就是解方程把X解出来+$k \neq 0$
+* 别忘了算正定二次型只需要顺序主子式全大于 $0$
+* 线性组合的系数没有任何限制，线性无关也有一种线性组合
+* 齐次线性方程组 $Ax = \mathbf{0}$ 永远有解，要么只有唯一零解（系数矩阵满秩），要么有无穷多个解（系数矩阵不满秩）
 
 ### 定义
 
@@ -51,3 +55,5 @@ permalink: "xianxingdaishu"
 * A,B可逆，AB也可逆。$(AB)(B^{-1}A^{-1}) = E$，即 $(AB)^{-1} = B^{-1}A^{-1}$
 * $\vert{}kB\vert{} = k^n \vert{}B\vert{}$；$\vert{}A^{-1}\vert{} = \frac{1}{\vert{}A\vert{}} = \frac{1}{2}$
 * 0没有逆矩阵，他和谁都乘不出单位矩阵
+* 施密特正交化掰直：$\boldsymbol{\beta}_1 = \boldsymbol{\alpha}_1, \qquad \boldsymbol{\beta}_2 = \boldsymbol{\alpha}_2 - \frac{\boldsymbol{\beta}_1^T\boldsymbol{\alpha}_2}{\boldsymbol{\beta}_1^T\boldsymbol{\beta}_1}\boldsymbol{\beta}_1$
+* $n$ 阶正交矩阵 $A$ 满足：$A^T A = E$
